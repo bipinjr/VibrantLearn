@@ -66,6 +66,8 @@ Exactly three variables may carry `NEXT_PUBLIC_`. Anything else with that prefix
 
 Set Production and Preview separately. Preview must point at the dev database.
 
+The API enforces this: on a Vercel preview (`VERCEL_ENV=preview`) it refuses to start if it holds a non-local `DATABASE_URL` or a `SUPABASE_SECRET_KEY`, unless `PREVIEW_DATABASE_IS_TEST=true` says those secrets belong to a separate test project. Previews of the web app also send `X-Robots-Tag: noindex`. To make preview links private too, turn on Vercel Authentication for previews only (Settings > Deployment Protection > Standard Protection), which leaves the production domains public.
+
 ---
 
 ## 4. Deploying

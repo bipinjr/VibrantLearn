@@ -11,6 +11,7 @@ Hidden text is kept as evidence for review; it is never shown to anyone but its 
 """
 
 import json
+import re
 from datetime import UTC, datetime
 from typing import Any
 
@@ -41,6 +42,15 @@ def notice(name: str, category: str, strikes: int) -> str:
     )
 
 
+_CLOSE = re.compile(r"<\s*/\s*message\s*>", re.IGNORECASE)
+
+
+def _wrap(body: str) -> str:
+    """The student's text as data for the moderator (SECURITY.md T4): a message can't close the
+    block early and smuggle in its own verdict."""
+    return f"<message>\n{_CLOSE.sub('</ message>', body)}\n</message>"
+
+
 def _ask_llm(conn: Conn, llm: Llm, user_id: str, body: str) -> moderate.Verdict:
     model = get_settings().groq_model_small
     k = cache.key(prompts.MODERATE_VERSION, model, "moderation", body.lower())
@@ -48,7 +58,7 @@ def _ask_llm(conn: Conn, llm: Llm, user_id: str, body: str) -> moderate.Verdict:
     if hit is None:
         try:
             r = llm.chat(
-                [Message("system", prompts.MODERATE), Message("user", body)],
+                [Message("system", prompts.MODERATE), Message("user", _wrap(body))],
                 model=model, max_tokens=300, temperature=0, json_mode=True, timeout_s=6.0,
             )  # fmt: skip
             hit = json.loads(r.text)

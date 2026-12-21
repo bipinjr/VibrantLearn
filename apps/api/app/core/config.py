@@ -1,6 +1,7 @@
 from functools import lru_cache
+from urllib.parse import urlparse
 
-from pydantic import SecretStr
+from pydantic import SecretStr, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -36,6 +37,25 @@ class Settings(BaseSettings):
     # returned model_not_found). Verify against console.groq.com/docs/models before changing.
     groq_model_small: str = "openai/gpt-oss-20b"
     groq_model_large: str = "openai/gpt-oss-120b"
+
+    # Set by Vercel: "production", "preview" or "development". Preview links are public by default
+    # (DEPLOYMENT.md), so a preview may only hold database secrets for a separate test project,
+    # and someone has to say so on purpose with PREVIEW_DATABASE_IS_TEST=true.
+    vercel_env: str = ""
+    preview_database_is_test: bool = False
+
+    @model_validator(mode="after")
+    def _previews_never_reach_real_data(self) -> "Settings":
+        if self.vercel_env != "preview" or self.preview_database_is_test:
+            return self
+        host = urlparse(self.database_url.get_secret_value()).hostname or ""
+        if host not in ("127.0.0.1", "localhost") or self.supabase_secret_key.get_secret_value():
+            raise ValueError(
+                "This preview deployment has database secrets. Previews are public links: give "
+                "them a separate test project and set PREVIEW_DATABASE_IS_TEST=true, or remove "
+                "the secrets from the Preview environment (DEPLOYMENT.md)."
+            )
+        return self
 
     @property
     def is_prod(self) -> bool:

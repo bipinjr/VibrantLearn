@@ -146,6 +146,17 @@ _None yet._
 
 ## Security review log
 
+### 2026-12-21 — checklist from a "secure your vibe-coded website" reel (Bipin asked to apply it)
+
+| # | Point | Status |
+|---|---|---|
+| 1 | Fake payment confirmations (verify webhook signatures) | Not applicable yet: no payment provider. Payout status lives in `internal`, service role only. Verify signatures when one is added |
+| 2 | Prompt injection: a student's text can steer the AI | Fixed: moderator message wrapped in `<message>` with an ignore-instructions rule (`moderate-v2`); `</document>` defused in any case or spacing; 9 tests |
+| 3 | Preview links reaching production data | Guarded: API refuses to start on a preview holding database secrets unless `PREVIEW_DATABASE_IS_TEST=true`; previews `noindex`. Preview Vercel Authentication still off (owner's call) |
+| 4 | Open tables / reading other users' rows by id | Checked: RLS on every table in the migrations; id routes check ownership (`_own`, `_member`, `_reviewer`) |
+
+Noted, not changed: production runs `ENV=development`, `TEACHER_AUTO_VERIFY=true` and `CLASS_MIN_STUDENTS=1` (demo rules kept on purpose, 2026-10-25).
+
 ### 2026-10-15 — external review of the whole repo (read-only), fixes applied the same day
 
 | # | Finding | Severity | Status |
