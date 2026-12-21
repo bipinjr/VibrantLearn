@@ -21,8 +21,10 @@ const nextConfig: NextConfig = {
   async headers() {
     // Teachers run a camera and mic check before class (TEACHER.md T4); nowhere else gets them.
     const teachDevices = [{ key: "Permissions-Policy", value: "camera=(self), microphone=(self), geolocation=()" }];
+    // Preview links are public (DEPLOYMENT.md §1): keep them out of search results.
+    const previewOnly = process.env.VERCEL_ENV === "preview" ? [{ key: "X-Robots-Tag", value: "noindex, nofollow" }] : [];
     return [
-      { source: "/(.*)", headers: securityHeaders },
+      { source: "/(.*)", headers: [...securityHeaders, ...previewOnly] },
       { source: "/teach", headers: teachDevices },
       { source: "/teach/:path*", headers: teachDevices },
     ];

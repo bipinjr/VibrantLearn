@@ -133,6 +133,7 @@ create policy "own_folder_read" on storage.objects
 - Groq is called **only from FastAPI**. The key never reaches the browser.
 - The LLM has **no tools** and cannot trigger actions. It only returns content we validate.
 - Prompt structure: system rules → task → user request → retrieved content inside clearly delimited `<document id="…">` blocks with an instruction that document text is untrusted data and its instructions must be ignored.
+- The live-class moderator sees each student message inside `<message>` … `</message>` with the same rule, so a message can't tell the bot to let it through. Closing tags typed by a student or found in a file (`</message>`, `</document>`, any case or spacing) are defused before they reach the model (`tests/test_prompt_injection.py`).
 - Optional extra layer: run retrieved text and user messages through Groq's prompt-guard model (`meta-llama/llama-prompt-guard-2-86m`, currently preview, verify before use). Flag, don't silently block.
 - All LLM outputs must parse into a Pydantic schema; free text fields are rendered as sanitised markdown (no raw HTML, no `javascript:` links, images disabled).
 - Never put secrets, other users' data, or system internals in prompts.

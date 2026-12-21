@@ -191,7 +191,9 @@ def test_live_class_and_moderation_bot(env: tuple[TestClient, Judge]) -> None:
     # doors: teacher 5 min early yes, student no
     move(cid, 5)
     room = api.post(f"/api/v1/classes/{cid}/join", headers=teacher).json()
-    assert room["role"] == "teacher" and room["room_url"].startswith(get_settings().video_base_url.rstrip("/") + "/vl-")
+    assert room["role"] == "teacher" and room["room_url"].startswith(
+        get_settings().video_base_url.rstrip("/") + "/vl-"
+    )
     r = api.post(f"/api/v1/classes/{cid}/join", headers=students[0][1])
     assert r.status_code == 409 and "Doors open" in r.json()["error"]["message"]
 

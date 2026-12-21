@@ -119,12 +119,18 @@ def sources(chunks: list[Chunk]) -> list[str]:
     return list(seen)
 
 
+_CLOSE_DOC = re.compile(r"<\s*/\s*document\s*>", re.IGNORECASE)
+
+
 def _documents(chunks: list[Chunk]) -> str:
-    def clean(s: str) -> str:  # a file can't close our delimiter early
-        return s.replace("</document>", "</ document>")
+    def clean(s: str) -> str:  # a file can't close our delimiter early, in any case or spacing
+        return _CLOSE_DOC.sub("</ document>", s)
+
+    def attr(s: str) -> str:  # nor break out of the file="..." attribute
+        return clean(s).replace('"', "'")
 
     return "\n\n".join(
-        f'<document id="{i + 1}" file="{clean(c.file_name)}" page="{c.page or ""}">\n'
+        f'<document id="{i + 1}" file="{attr(c.file_name)}" page="{c.page or ""}">\n'
         f"{clean(c.content)}\n</document>"
         for i, c in enumerate(chunks)
     )

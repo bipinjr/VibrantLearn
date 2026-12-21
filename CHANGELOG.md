@@ -12,6 +12,10 @@ Day-to-day work is logged in [MEMORY.md](MEMORY.md) → *Session log*. This file
 
 Work in progress is tracked in [BUILD_PLAN.md](BUILD_PLAN.md).
 
+### Security
+- Live-class chat bot can no longer be talked out of hiding a message by text inside the message.
+- Preview deployments refuse to start with production database secrets and are hidden from search engines.
+
 ### Added
 - Full documentation set: architecture, database, API, testing, accessibility, privacy, content style, glossary, roadmap, deployment, runbook, ADR convention, contributing guide.
 
