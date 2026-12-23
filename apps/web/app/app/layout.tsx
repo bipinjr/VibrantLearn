@@ -25,7 +25,8 @@ export default async function AppLayout({ children }: LayoutProps<"/app">) {
       // A teacher with no study profile came in through the wrong door: send them to their portal.
       // (They can still set up the study app later from /onboarding; one account can be both.)
       const supabase = await createClient();
-      const { data: t } = await supabase.from("teachers").select("user_id").eq("user_id", userId).maybeSingle();
+      const { data: t, error } = await supabase.from("teachers").select("user_id").eq("user_id", userId).maybeSingle();
+      if (error) throw new Error(`teacher: ${error.message}`);
       redirect(t ? "/teach" : "/onboarding");
     }
     return (

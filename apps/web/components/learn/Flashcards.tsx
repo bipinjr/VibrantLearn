@@ -6,7 +6,7 @@ import { useT } from "@/lib/i18n/context";
 import styles from "./flashcards.module.css";
 
 /** Flip on click / Space, swipe or arrow keys: right = "Know it", left = "Again" (simple Leitner). */
-export function Flashcards({ cards }: { cards: Flashcard[] }) {
+export function Flashcards({ cards, onReview }: { cards: Flashcard[]; onReview?: (card: number, known: boolean) => void }) {
   const t = useT();
   const [i, setI] = useState(0);
   const [order, setOrder] = useState(() => cards.map((_, n) => n));
@@ -23,6 +23,7 @@ export function Flashcards({ cards }: { cards: Flashcard[] }) {
   async function decide(know: boolean) {
     if (done) return;
     if (!reduced) await animate(x, know ? 420 : -420, { duration: 0.24, ease: [0.55, 0, 1, 0.45] });
+    onReview?.(order[i], know);
     if (know) setKnown((k) => k + 1);
     else setAgain((a) => [...a, order[i]]);
     x.set(0);

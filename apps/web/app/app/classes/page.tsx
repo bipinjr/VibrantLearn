@@ -2,7 +2,7 @@
 
 import { Star } from "lucide-react";
 import Link from "next/link";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Main, PageHeader, PageTransition } from "@/components/app/Page";
 import { ApiError } from "@/lib/api/client";
 import { listClasses, rateClass, setInterest, type LiveClass } from "@/lib/api/classes";
@@ -131,6 +131,15 @@ export default function ClassesPage() {
     const id = window.setInterval(load, 30_000); // seats and phases change by the minute
     return () => window.clearInterval(id);
   }, [mode, load]);
+
+  // A teacher's shared link ends in #c-<class>. The list loads after the page, so the browser has
+  // nothing to jump to yet: go there once, when the class first appears.
+  const jumped = useRef(false);
+  useEffect(() => {
+    if (jumped.current || !classes) return;
+    jumped.current = true;
+    if (window.location.hash.startsWith("#c-")) document.getElementById(window.location.hash.slice(1))?.scrollIntoView({ block: "start" });
+  }, [classes]);
 
   return (
     <PageTransition>

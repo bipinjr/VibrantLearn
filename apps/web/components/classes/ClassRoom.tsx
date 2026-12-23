@@ -31,6 +31,7 @@ const REASONS = ["Abuse or insults", "Spam", "Sharing contact details", "Off-top
 function ReportButton({ classId, messageId }: { classId: string; messageId: number }) {
   const [open, setOpen] = useState(false);
   const [sent, setSent] = useState(false);
+  const [failed, setFailed] = useState(false);
   if (sent) return <span className="text-xs text-muted">Reported. The team will review it.</span>;
   if (!open)
     return (
@@ -46,7 +47,8 @@ function ReportButton({ classId, messageId }: { classId: string; messageId: numb
           type="button"
           className="rounded-full border border-line px-2 py-0.5 hover:bg-text/5"
           onClick={() => {
-            void reportInClass(classId, { reason: r, message_id: messageId }).then(() => setSent(true));
+            setFailed(false);
+            reportInClass(classId, { reason: r, message_id: messageId }).then(() => setSent(true)).catch(() => setFailed(true));
           }}
         >
           {r}
@@ -55,6 +57,7 @@ function ReportButton({ classId, messageId }: { classId: string; messageId: numb
       <button type="button" className="text-muted hover:text-text" onClick={() => setOpen(false)}>
         Cancel
       </button>
+      {failed ? <span role="alert" className="text-danger">Couldn&rsquo;t send the report. Try again.</span> : null}
     </span>
   );
 }

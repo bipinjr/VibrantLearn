@@ -261,6 +261,13 @@ def _run(
             if b["type"] == "quiz" else b
             for b in blocks
         ]  # fmt: skip
+        # Flashcards get an id too, so the browser can record which cards were reviewed (rewards).
+        blocks = [
+            {**b, "contentId": study.store_cards(
+                conn, user_id, session_id, b["topic"], reply.lang or ctx.language, b["cards"])}
+            if b["type"] == "flashcards" else b
+            for b in blocks
+        ]  # fmt: skip
 
         if reply.pending:
             blocks = [dict(b) for b in blocks]

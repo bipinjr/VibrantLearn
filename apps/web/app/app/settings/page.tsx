@@ -102,6 +102,7 @@ export default function SettingsPage() {
     let data: unknown;
     if (mode === "account") {
       setBusy("export");
+      setProblem(null);
       try {
         data = await api<unknown>("/me/export");
       } catch (e) {

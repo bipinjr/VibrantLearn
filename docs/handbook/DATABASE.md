@@ -134,7 +134,7 @@ This is the table that makes the product *flexible*: a new subject is rows, not 
 
 The timetable is one jsonb document on purpose: it is always read whole, always written whole, and its shape changes as the scheduler improves. Splitting steps into rows would buy nothing and cost a join on every render.
 
-`plan_checkpoints`: `plan_id`, `user_id`, `ord`, `title`, `due_at`, `done_at`, unique `(plan_id, ord)`.
+`plan_checkpoints`: `plan_id`, `user_id`, `ord`, `title`, `due_at`, `done_at`, unique `(plan_id, ord)`. **Unused:** nothing writes it. Ticks live in `plan.steps[].done` with `doneAt` (epoch ms), and rewards read them there.
 
 **Access:** owner reads plans and updates `plan` and `updated_at` (tick, replan). **Only the API creates or replaces plans**, from the deterministic scheduler, so a tampered browser cannot store a plan the scheduler never produced. On checkpoints the client has a **column grant on `done_at` only** — a student may tick a step, never retitle one.
 
@@ -144,7 +144,7 @@ The timetable is one jsonb document on purpose: it is always read whole, always 
 
 `quiz_attempts`: `answers jsonb` (`{question: first choice}`), `score`, `total`, with `score <= total`. Written by the API so the client cannot grade itself. The answer key is in `internal.quiz_keys`, because `generated_content` is owner-readable.
 
-`flashcard_reviews`: `card_idx`, `box` 1–5 (Leitner), `next_due_at`, unique `(user_id, content_id, card_idx)`. Owner CRUD, and the insert policy also checks the content belongs to them.
+`flashcard_reviews`: `card_idx`, `box` 1–5 (Leitner), `next_due_at`, unique `(user_id, content_id, card_idx)`. Owner CRUD, and the insert policy also checks the content belongs to them. The browser writes one row per reviewed card; the deck it points at is stored by the API when it answers.
 
 ### 3.8 `waitlist`
 

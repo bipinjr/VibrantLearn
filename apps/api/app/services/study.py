@@ -180,6 +180,25 @@ def store_quiz(
     }
 
 
+def store_cards(
+    conn: Conn,
+    user_id: str,
+    session_id: str,
+    subject: str,
+    lang: str,
+    cards: list[dict[str, Any]],
+) -> str:
+    """Saves the deck and returns its id: `flashcard_reviews` rows must point at one."""
+    row = conn.execute(
+        "insert into public.generated_content "
+        "(user_id, session_id, topic, kind, language, payload, cache_key) "
+        "values (%s, %s, %s, 'flashcards', %s, %s, %s) returning id",
+        (user_id, session_id, subject[:200], lang, Jsonb({"cards": cards}), f"cards|{subject}"),
+    ).fetchone()
+    assert row is not None
+    return str(row["id"])
+
+
 def answer(
     conn: Conn, user_id: str, content_id: str, q: int, choice: int, restart: bool
 ) -> dict[str, Any]:
