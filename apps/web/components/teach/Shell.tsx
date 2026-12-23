@@ -3,7 +3,7 @@
 import { CalendarDays, House, Settings, UserRound, Wallet } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import type { ReactNode } from "react";
+import { useEffect, type ReactNode } from "react";
 import { PageTransition } from "@/components/app/Page";
 import { Application, Questionnaire } from "./parts";
 import { TeachProvider, useTeach } from "./data";
@@ -45,6 +45,7 @@ function Nav() {
 
 /** Until a teacher is approved, every page shows where they are in the process and what's left. */
 function Gate({ children }: { children: ReactNode }) {
+  const path = usePathname();
   const { loaded, problem, teacher, payout, documents, promise, reload } = useTeach();
   if (!loaded) return <p role="status" className="p-8 text-muted">Loading…</p>;
   if (problem) return <p role="alert" className="m-6 max-w-xl rounded-[var(--radius-input)] bg-rose/10 px-4 py-3">{problem}</p>;
@@ -58,7 +59,12 @@ function Gate({ children }: { children: ReactNode }) {
     );
   }
   if (teacher.status === "suspended") {
-    return <p className="m-8 max-w-xl">Your teaching account is suspended after 3 warnings. Write to us if you think this is wrong.</p>;
+    if (path === "/teach/health") return <>{children}</>; // the appeal form (TEACHER.md T9) stays open
+    return (
+      <p className="m-8 max-w-xl">
+        Your teaching account is suspended after 3 warnings. <Link href="/teach/health">Write to us</Link> if you think this is wrong.
+      </p>
+    );
   }
   if (teacher.status !== "verified") {
     const ready = documents.some((d) => d.kind === "degree") && payout;
@@ -84,8 +90,28 @@ function Gate({ children }: { children: ReactNode }) {
   return <>{children}</>;
 }
 
+const RELOADED = "vl-teach-reloaded";
+
+/** The browser keeps the camera rules of the page it loaded first. Arriving from the landing or
+ * student pages (camera off, next.config.ts) without a full load leaves the camera check blocked,
+ * so load the portal once with its own headers. */
+function useOwnPermissions() {
+  useEffect(() => {
+    const policy = (document as Document & { featurePolicy?: { allowsFeature(name: string): boolean } }).featurePolicy;
+    try {
+      if (!policy || policy.allowsFeature("camera")) return sessionStorage.removeItem(RELOADED);
+      if (sessionStorage.getItem(RELOADED)) return; // once only, whatever the headers say
+      sessionStorage.setItem(RELOADED, "1");
+      window.location.reload();
+    } catch {
+      /* storage blocked: leave the page as it is */
+    }
+  }, []);
+}
+
 export function TeachShell({ children }: { children: ReactNode }) {
   const path = usePathname();
+  useOwnPermissions();
   const inRoom = path.startsWith("/teach/room/");
   return (
     <TeachProvider>

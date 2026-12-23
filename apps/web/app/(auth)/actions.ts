@@ -11,6 +11,10 @@ import { createClient } from "@/lib/supabase/server";
 
 export type AuthState = { error?: string; sentTo?: string; done?: boolean } | undefined;
 
+/** The sign-in service didn't answer (offline, paused, gateway error), so what was typed isn't the problem. */
+const unreachable = (e: { status?: number }) => !e.status || e.status > 500;
+const OUR_SIDE = "Something failed on our side. Try again in a minute.";
+
 const SITE = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
 
 const credentials = z.object({
@@ -41,6 +45,7 @@ export async function signIn(_: AuthState, form: FormData): Promise<AuthState> {
       return { error: "Confirm your email first. Open the link we sent you, then sign in." };
     }
     if (error.status === 429) return { error: "Too many attempts. Wait a few minutes and try again." };
+    if (unreachable(error)) return { error: OUR_SIDE };
     return { error: "That email and password don't match. Check them and try again." };
   }
   (await cookies()).delete(DEMO_COOKIE); // a real account replaces any demo session
@@ -61,6 +66,7 @@ export async function signUp(_: AuthState, form: FormData): Promise<AuthState> {
       return { error: "That password is too common or weak. Try a longer one with letters and numbers." };
     }
     if (error.status === 429) return { error: "Too many sign-ups from here. Wait a few minutes and try again." };
+    if (unreachable(error)) return { error: OUR_SIDE };
     return { error: "Couldn't create the account. Check the email and try again." };
   }
   // Remember a teacher sign-up, so the confirmation link lands in the teacher portal even when
@@ -96,6 +102,7 @@ export async function requestReset(_: AuthState, form: FormData): Promise<AuthSt
     redirectTo: `${SITE}/auth/callback?next=/reset-password`,
   });
   if (error?.status === 429) return { error: "Too many reset emails. Wait a few minutes and try again." };
+  if (error && unreachable(error)) return { error: OUR_SIDE }; // no email went out, whoever asked
   // No enumeration: success, unknown email and most errors all look the same.
   return { sentTo: parsed.data.email };
 }
@@ -112,6 +119,7 @@ export async function setNewPassword(_: AuthState, form: FormData): Promise<Auth
   if (error) {
     if (error.code === "weak_password") return { error: "That password is too common or weak. Try a longer one with letters and numbers." };
     if (error.code === "same_password") return { error: "Use a password you haven't used here before." };
+    if (unreachable(error)) return { error: OUR_SIDE };
     return { error: "Couldn't change the password. Ask for a new reset link and try again." };
   }
   // From Settings: stay on the page and say so. From the emailed link: into the app.

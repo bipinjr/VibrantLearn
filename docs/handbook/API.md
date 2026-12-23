@@ -203,7 +203,7 @@ All rules are decided here; clients only read the public class tables under RLS.
 
 | Endpoint | Does | Limit |
 |---|---|---|
-| `GET /teachers/me` | `{ teacher, earnings, stats }` (all null if never set up). `stats`: rating, ratings, classes_done, students_taught, avg_students, upcoming, interested_total, focused_subject | |
+| `GET /teachers/me` | `{ teacher, earnings, stats }` (all null if never set up). `stats`: rating, ratings, classes_done, students_taught, avg_students, upcoming, interested_total, focused_subject. Also ends the teacher's own past classes that nobody opened, so each is paid or cancelled | |
 | `POST /teachers/apply` | the teacher questionnaire: `{ display_name, bio?, subjects[1-8], qualification?, experience_years?, languages[], preferred_days[], preferred_slots[], levels[] }` → `{ teacher }`, status `pending` (`verified` at once when `TEACHER_AUTO_VERIFY=true`, local demos only) | 5/day |
 | `GET /classes` | upcoming + recent classes with `phase`, interested count, my queue `position` | |
 | `POST /classes` | verified teachers only. `{ subject, topic, level, starts_at (tz-aware), duration_min 30–120 }` → `201 { id }` | 10/day |

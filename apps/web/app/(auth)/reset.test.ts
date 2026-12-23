@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const auth = { resetPasswordForEmail: vi.fn(), updateUser: vi.fn(), getClaims: vi.fn() };
+const auth = { resetPasswordForEmail: vi.fn(), updateUser: vi.fn(), getClaims: vi.fn(), signInWithPassword: vi.fn(), signUp: vi.fn() };
 vi.mock("@/lib/supabase/server", () => ({ createClient: async () => ({ auth }) }));
 vi.mock("next/headers", () => ({ cookies: async () => ({ delete: vi.fn() }) }));
 const redirect = vi.fn((to: string) => {
@@ -8,7 +8,7 @@ const redirect = vi.fn((to: string) => {
 });
 vi.mock("next/navigation", () => ({ redirect: (to: string) => redirect(to) }));
 
-const { requestReset, setNewPassword } = await import("./actions");
+const { requestReset, setNewPassword, signIn, signUp } = await import("./actions");
 const form = (o: Record<string, string>) => {
   const f = new FormData();
   Object.entries(o).forEach(([k, v]) => f.set(k, v));
@@ -43,5 +43,23 @@ describe("forgot password (F5)", () => {
     auth.getClaims.mockResolvedValueOnce({ data: { claims: { sub: "u1" } } });
     auth.updateUser.mockResolvedValueOnce({ error: null });
     await expect(setNewPassword(undefined, form({ password: "Longenough123!" }))).rejects.toThrow("redirect:/app");
+  });
+});
+
+describe("when the sign-in service doesn't answer", () => {
+  const down = [{ status: 0 }, {}, { status: 503 }, { status: 540 }]; // offline, no status, gateway, Supabase project paused
+  it.each(down)("never blames the email or password (%o)", async (error) => {
+    auth.signInWithPassword.mockResolvedValueOnce({ error });
+    auth.signUp.mockResolvedValueOnce({ error });
+    auth.resetPasswordForEmail.mockResolvedValueOnce({ error });
+    const f = form({ email: "a@example.com", password: "Longenough123!" });
+    for (const action of [signIn, signUp, requestReset]) {
+      expect(await action(undefined, f)).toEqual({ error: "Something failed on our side. Try again in a minute." });
+    }
+  });
+
+  it("still says so when the password is wrong", async () => {
+    auth.signInWithPassword.mockResolvedValueOnce({ error: { status: 400, code: "invalid_credentials" } });
+    expect((await signIn(undefined, form({ email: "a@example.com", password: "nope" })))?.error).toMatch(/don't match/);
   });
 });

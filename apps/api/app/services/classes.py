@@ -220,6 +220,13 @@ def settle(conn: Conn, c: Klass, now: datetime) -> Klass:
     )
 
 
+def settle_overdue(conn: Conn, teacher_id: str, now: datetime) -> None:
+    """A class nobody opened within the listing's 3 hours still has to end: pay or cancel it."""
+    sql = f"select {_CLASS_COLS} from public.classes c where c.teacher_id = %s and c.status = 'scheduled' and c.starts_at <= %s"  # noqa: S608 - constant columns
+    for r in conn.execute(sql, (teacher_id, now)).fetchall():
+        settle(conn, _klass(r), now)
+
+
 def warnings(conn: Conn, user_id: str) -> int:
     n = conn.execute(
         "select count(*) as n from internal.moderation_warnings w where w.user_id = %s and not exists "
@@ -517,7 +524,8 @@ def listing(conn: Conn, user_id: str, now: datetime | None = None) -> list[dict[
     return out
 
 
-def earnings(conn: Conn, user_id: str) -> dict[str, Any]:
+def earnings(conn: Conn, user_id: str, now: datetime | None = None) -> dict[str, Any]:
+    settle_overdue(conn, user_id, now or datetime.now(UTC))
     rows = conn.execute(
         "select p.class_id, p.net_paise, p.fee_paise, p.gross_paise, p.students, p.status, c.topic, c.starts_at "
         "from internal.teacher_payouts p join public.classes c on c.id = p.class_id "
@@ -584,6 +592,7 @@ def withdraw(conn: Conn, user_id: str) -> dict[str, Any]:
     t = teacher(conn, user_id)
     if not t:
         raise ApiError(404, "not_found", "Set up your teacher profile first.")
+    settle_overdue(conn, user_id, datetime.now(UTC))
     n = conn.execute(
         "update internal.teacher_payouts set status = 'requested', requested_at = now() "
         "where teacher_id = %s and status = 'to_be_paid'",

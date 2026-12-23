@@ -9,6 +9,7 @@ import styles from "./flashcards.module.css";
 export function Flashcards({ cards }: { cards: Flashcard[] }) {
   const t = useT();
   const [i, setI] = useState(0);
+  const [order, setOrder] = useState(() => cards.map((_, n) => n));
   const [flipped, setFlipped] = useState(false);
   const [known, setKnown] = useState(0);
   const [again, setAgain] = useState<number[]>([]);
@@ -23,7 +24,7 @@ export function Flashcards({ cards }: { cards: Flashcard[] }) {
     if (done) return;
     if (!reduced) await animate(x, know ? 420 : -420, { duration: 0.24, ease: [0.55, 0, 1, 0.45] });
     if (know) setKnown((k) => k + 1);
-    else setAgain((a) => [...a, i]);
+    else setAgain((a) => [...a, order[i]]);
     x.set(0);
     setFlipped(false);
     setI((n) => n + 1);
@@ -35,6 +36,13 @@ export function Flashcards({ cards }: { cards: Flashcard[] }) {
     else animate(x, 0, reduced ? { duration: 0 } : { type: "spring", stiffness: 500, damping: 32 });
   }
 
+  function goAgain() {
+    setOrder((o) => [...again, ...o.filter((n) => !again.includes(n))]);
+    setI(0);
+    setKnown(0);
+    setAgain([]);
+  }
+
   if (done) {
     return (
       <div className="pop-in flex flex-wrap items-center justify-between gap-4 rounded-[var(--radius-card)] bg-bg p-5">
@@ -44,14 +52,14 @@ export function Flashcards({ cards }: { cards: Flashcard[] }) {
           </p>
           <p className="text-sm text-muted">{t("Cards you marked “Again” come back first next time.")}</p>
         </div>
-        <button type="button" className="btn btn-secondary min-h-10 text-sm" onClick={() => { setI(0); setKnown(0); setAgain([]); }}>
+        <button type="button" className="btn btn-secondary min-h-10 text-sm" onClick={goAgain}>
           <RotateCcw size={15} strokeWidth={2} aria-hidden="true" /> {t("Go again")}
         </button>
       </div>
     );
   }
 
-  const card = cards[i];
+  const card = cards[order[i]];
   return (
     <div
       className="grid gap-4"
