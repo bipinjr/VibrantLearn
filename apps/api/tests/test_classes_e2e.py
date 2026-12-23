@@ -42,7 +42,9 @@ class Judge:
         self.calls += 1
         if self.down:
             raise LlmError(503, "llm_unavailable", "down")
-        hide = msgs[-1].content in self.hide
+        hide = any(
+            h in msgs[-1].content for h in self.hide
+        )  # the text arrives inside <message> tags
         out = {"hide": hide, "category": "abuse" if hide else "none"}
         return Result(json.dumps(out), "fake", 10, 5, 1)
 
@@ -362,3 +364,28 @@ def test_auto_cancel_and_teacher_no_show(env: tuple[TestClient, Judge]) -> None:
     )
     assert row["phase"] == "cancelled" and "teacher didn't join" in row["cancel_reason"]
     assert api.get("/api/v1/teachers/me", headers=teacher).json()["earnings"]["warnings"] == 1
+
+
+def test_a_class_nobody_looked_at_still_pays_the_teacher(env: tuple[TestClient, Judge]) -> None:
+    """The class list only reaches back 3 hours; the money must not depend on someone opening it."""
+    api, _ = env
+    t_id, teacher = person("teacher")
+    api.post(
+        "/api/v1/teachers/apply",
+        headers=teacher,
+        json={"display_name": "Asha Madam", "subjects": ["Java Programming"], "consent": True},
+    )
+    sql("update public.teachers set status = 'verified' where user_id = %s", (t_id,))
+    c = new_class(api, teacher)
+    students = [person(f"s{i}")[1] for i in range(10)]
+    for h in students:
+        api.put(f"/api/v1/classes/{c}/interest", headers=h)
+    move(c, 5)
+    assert api.post(f"/api/v1/classes/{c}/join", headers=teacher).status_code == 200
+    move(c, -1)
+    assert api.post(f"/api/v1/classes/{c}/join", headers=students[0]).status_code == 200
+
+    move(c, -5 * 60)  # everyone left, and nobody opened the app until 5 hours later
+    me = api.get("/api/v1/teachers/me", headers=teacher).json()
+    assert me["earnings"]["to_be_paid_paise"] == 160_000
+    assert me["stats"]["classes_done"] == 1

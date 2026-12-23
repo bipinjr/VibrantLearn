@@ -16,6 +16,15 @@ Work in progress is tracked in [BUILD_PLAN.md](BUILD_PLAN.md).
 - Live-class chat bot can no longer be talked out of hiding a message by text inside the message.
 - Preview deployments refuse to start with production database secrets and are hidden from search engines.
 
+### Fixed
+- **Teachers paid for every class that ran.** A class nobody opened in the app within 3 hours was never closed, so its payout was never recorded.
+- **Class chat no longer skips messages.** Sending a message could hide one a classmate sent just before it.
+- **A dropped connection no longer leaves the study chat stuck** on "Reading your request": it says so and offers "Try again".
+- **Sign-in, sign-up and password reset** no longer blame the email or password, or claim a reset email was sent, when our side is down.
+- **Teacher portal:** a missed background refresh no longer wipes a half-filled form; a suspended teacher can reach the appeal page; the camera check works when arriving from another page, and the camera turns off when leaving.
+- **Flashcards marked "Again"** come back first on "Go again", as the app says.
+- "How it works", "Your notes" and "Live classes" links work from the privacy and terms pages.
+
 ### Added
 - Full documentation set: architecture, database, API, testing, accessibility, privacy, content style, glossary, roadmap, deployment, runbook, ADR convention, contributing guide.
 

@@ -1,7 +1,7 @@
 "use client";
 
 import { Camera, Check, Mic, X } from "lucide-react";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ApiError } from "@/lib/api/client";
 import { cancelClass, type LiveClass } from "@/lib/api/classes";
 import { reschedule } from "@/lib/api/live";
@@ -55,11 +55,22 @@ export function PreflightCheck({ onDark = false }: { onDark?: boolean }) {
   const [level, setLevel] = useState(0);
   const video = useRef<HTMLVideoElement>(null);
   const stop = useRef<() => void>(() => undefined);
+  const gone = useRef(false);
+
+  // Leaving the page mid-check turns the camera and mic off.
+  useEffect(() => {
+    gone.current = false;
+    return () => {
+      gone.current = true;
+      stop.current();
+    };
+  }, []);
 
   async function test() {
     setState("testing");
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
+      if (gone.current) return stream.getTracks().forEach((t) => t.stop());
       if (video.current) video.current.srcObject = stream;
       const ctx = new AudioContext();
       const an = ctx.createAnalyser();
@@ -85,6 +96,7 @@ export function PreflightCheck({ onDark = false }: { onDark?: boolean }) {
 
   function done() {
     stop.current();
+    stop.current = () => undefined;
     setState("idle");
     setLevel(0);
   }

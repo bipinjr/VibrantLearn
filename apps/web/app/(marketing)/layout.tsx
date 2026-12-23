@@ -19,15 +19,15 @@ export default function MarketingLayout({ children }: LayoutProps<"/">) {
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-4 py-3 sm:gap-4 sm:px-6">
           <Wordmark height={22} />
           <nav aria-label="Main" className="flex items-center gap-1 sm:gap-2">
-            <a href="#how" className="hidden rounded-md px-3 py-2 text-sm font-medium text-muted no-underline hover:text-text md:inline">
+            <Link href="/#how" className="hidden rounded-md px-3 py-2 text-sm font-medium text-muted no-underline hover:text-text md:inline">
               How it works
-            </a>
-            <a href="#notes" className="hidden rounded-md px-3 py-2 text-sm font-medium text-muted no-underline hover:text-text md:inline">
+            </Link>
+            <Link href="/#notes" className="hidden rounded-md px-3 py-2 text-sm font-medium text-muted no-underline hover:text-text md:inline">
               Your notes
-            </a>
-            <a href="#live" className="hidden rounded-md px-3 py-2 text-sm font-medium text-muted no-underline hover:text-text md:inline">
+            </Link>
+            <Link href="/#live" className="hidden rounded-md px-3 py-2 text-sm font-medium text-muted no-underline hover:text-text md:inline">
               Live classes
-            </a>
+            </Link>
             <Link href="/teach/signup" className="hidden rounded-md px-3 py-2 text-sm font-medium text-muted no-underline hover:text-text lg:inline">
               For teachers
             </Link>
@@ -65,9 +65,9 @@ export default function MarketingLayout({ children }: LayoutProps<"/">) {
           </div>
           <nav aria-label="Product" className="grid content-start gap-2 text-sm">
             <p className="font-semibold">Product</p>
-            <a href="#how" className="text-muted no-underline hover:text-text">How it works</a>
-            <a href="#notes" className="text-muted no-underline hover:text-text">Ask your notes</a>
-            <a href="#live" className="text-muted no-underline hover:text-text">Live classes</a>
+            <Link href="/#how" className="text-muted no-underline hover:text-text">How it works</Link>
+            <Link href="/#notes" className="text-muted no-underline hover:text-text">Ask your notes</Link>
+            <Link href="/#live" className="text-muted no-underline hover:text-text">Live classes</Link>
             <Link href="/signup" className="text-muted no-underline hover:text-text">Create an account</Link>
           </nav>
           <nav aria-label="Company" className="grid content-start gap-2 text-sm">

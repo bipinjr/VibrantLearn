@@ -66,11 +66,15 @@ export function TeachProvider({ children }: { children: ReactNode }) {
         });
       })
       .catch((e) =>
-        setState((s) => ({
-          ...s,
-          loaded: true,
-          problem: e instanceof ApiError ? e.message : "Couldn't load your dashboard. Check your connection, then reload.",
-        })),
+        setState((s) =>
+          s.loaded && !s.problem
+            ? s // a missed refresh keeps the page (and anything typed in it); retried in 30 s
+            : {
+                ...s,
+                loaded: true,
+                problem: e instanceof ApiError ? e.message : "Couldn't load your dashboard. Check your connection, then reload.",
+              },
+        ),
       );
   }, []);
 

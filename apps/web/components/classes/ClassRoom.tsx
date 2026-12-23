@@ -110,13 +110,14 @@ function Chat({ classId, role, onRemoved }: { classId: string; role: "teacher" |
       for (const x of more) byId.set(x.id, x);
       return [...byId.values()].sort((a, b) => (a.id < 0 ? 1 : b.id < 0 ? -1 : a.id - b.id));
     });
-    last.current = Math.max(last.current, ...more.filter((x) => x.id > 0).map((x) => x.id));
   }, []);
 
   const poll = useCallback(() => {
     readChat(classId, last.current)
       .then((r) => {
         merge(r.messages);
+        // Only a poll moves this on: my own sent message can have a higher id than one I haven't seen yet.
+        last.current = Math.max(last.current, ...r.messages.map((x) => x.id));
         setState(r);
         if (r.removed) onRemoved();
       })

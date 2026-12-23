@@ -8,6 +8,7 @@ export type StreamEvent =
   | { event: "done"; data: { messageId: string; servedFrom: "ml" | "cache" | "llm" } }
   | { event: "error"; data: { code: string; message: string } };
 
+const OFFLINE = { code: "offline", message: "Couldn't reach VibrantLearn. Check your connection, then try again." };
 const KNOWN = new Set(["status", "plan", "session", "block", "done", "error"]);
 
 /** Splits an SSE byte stream into parsed events. Exported for tests. */
@@ -35,7 +36,7 @@ export function parseEvents(buffer: string): { events: StreamEvent[]; rest: stri
 /**
  * POST /api/v1/sessions/{id}/messages and hand each server-sent event to `onEvent` as it arrives.
  * Errors before the stream starts (401, 404, 422, 429) come back as one `error` event with the
- * API's own student-readable message.
+ * API's own student-readable message. So does a connection that drops before `done`.
  */
 export async function streamMessage(
   sessionId: string,
@@ -50,7 +51,7 @@ export async function streamMessage(
   try {
     res = await fetch(`/api/v1/sessions/${encodeURIComponent(sessionId)}/messages`, { method: "POST", headers, body: JSON.stringify(body) });
   } catch {
-    onEvent({ event: "error", data: { code: "offline", message: "Couldn't reach VibrantLearn. Check your connection, then try again." } });
+    onEvent({ event: "error", data: OFFLINE });
     return;
   }
   if (!res.ok || !res.body) {
@@ -63,11 +64,16 @@ export async function streamMessage(
   }
   const reader = res.body.pipeThrough(new TextDecoderStream()).getReader();
   let buffer = "";
+  let finished = false;
   for (;;) {
-    const { value, done } = await reader.read();
-    if (done) break;
-    const { events, rest } = parseEvents(buffer + value);
+    const chunk = await reader.read().catch(() => null); // null: the connection dropped mid-answer
+    if (!chunk || chunk.done) break;
+    const { events, rest } = parseEvents(buffer + chunk.value);
     buffer = rest;
-    events.forEach(onEvent);
+    for (const e of events) {
+      if (e.event === "done" || e.event === "error") finished = true;
+      onEvent(e);
+    }
   }
+  if (!finished) onEvent({ event: "error", data: OFFLINE });
 }
