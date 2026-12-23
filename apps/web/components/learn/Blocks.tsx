@@ -5,6 +5,7 @@ import type { Block, Lang, Message } from "@/lib/demo/data";
 import { useDemo } from "@/lib/demo/store";
 import { useUi } from "@/lib/i18n/context";
 import { MODE_LABEL } from "@/lib/i18n/ui";
+import { recordCardReview } from "@/lib/account/persist";
 import { Flashcards } from "./Flashcards";
 import { PlanTimeline } from "./PlanTimeline";
 import { ProgressRing } from "./ProgressRing";
@@ -225,12 +226,14 @@ export function BlockView({ block, animate, onSend }: { block: Block; animate: b
           <Quiz questions={block.questions} contentId={block.contentId} onRevise={(topics) => onSend(`explain ${topics[0]}`)} />
         </Card>
       );
-    case "flashcards":
+    case "flashcards": {
+      const deck = block.contentId;
       return (
         <Card icon={<Layers size={16} strokeWidth={1.75} />} title={t("Flashcards: {topic}", { topic: block.topic })}>
-          <Flashcards cards={block.cards} />
+          <Flashcards cards={block.cards} onReview={deck ? (card, known) => void recordCardReview(deck, card, known).catch(() => undefined) : undefined} />
         </Card>
       );
+    }
   }
 }
 

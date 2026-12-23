@@ -11,11 +11,13 @@ const str = (v: unknown, d = "") => (typeof v === "string" ? v : d);
  */
 export async function loadAccount(userId: string): Promise<Demo | null> {
   const supabase = await createClient();
-  const { data: p } = await supabase
+  const { data: p, error } = await supabase
     .from("profiles")
     .select("username, full_name, university, course, semester, scheme, language, style, formats, onboarded_at")
     .eq("id", userId)
     .maybeSingle();
+  // A failed read is not "no profile yet": that would send a student with an account to setup.
+  if (error) throw new Error(`profile: ${error.message}`);
   if (!p?.username) return null;
 
   // Threads are NOT loaded here: each session page loads its own (loadThread), so the layout
@@ -26,6 +28,10 @@ export async function loadAccount(userId: string): Promise<Demo | null> {
     supabase.from("study_plans").select("id, session_id, subject, deadline_at, mode, hours_available, plan").order("created_at"),
     supabase.from("files").select("id, session_id, display_name, size_bytes, pages, status, error, created_at").order("created_at", { ascending: false }).limit(500),
   ]);
+
+  // Same for their work: an error page with a retry, never an empty app that looks like data loss.
+  const broken = sessionsRes.error ?? plansRes.error ?? filesRes.error;
+  if (broken) throw new Error(`account: ${broken.message}`);
 
   const sessions: Session[] = ((sessionsRes.data ?? []) as Row[]).map((s) => ({
     id: str(s.id),
@@ -38,7 +44,7 @@ export async function loadAccount(userId: string): Promise<Demo | null> {
 
 
   const plans: Plan[] = ((plansRes.data ?? []) as Row[]).map((r) => {
-    const body = (r.plan ?? {}) as { steps?: Plan["steps"] };
+    const body = (r.plan ?? {}) as { steps?: Plan["steps"]; weak?: string[] };
     return {
       id: str(r.id),
       sessionId: str(r.session_id),
@@ -47,6 +53,7 @@ export async function loadAccount(userId: string): Promise<Demo | null> {
       mode: str(r.mode, "crash") as Plan["mode"],
       hours: Number(r.hours_available ?? 3),
       steps: Array.isArray(body.steps) ? body.steps : [],
+      weak: Array.isArray(body.weak) ? body.weak : [],
     };
   });
 
@@ -91,12 +98,13 @@ export async function loadAccount(userId: string): Promise<Demo | null> {
 /** One session's thread for its page's first paint: the newest 500 messages, oldest first. */
 export async function loadThread(sessionId: string): Promise<Message[]> {
   const supabase = await createClient();
-  const { data } = await supabase
+  const { data, error } = await supabase
     .from("messages")
     .select("id, role, content, blocks, served_from, created_at")
     .eq("session_id", sessionId)
     .order("created_at", { ascending: false })
     .limit(500);
+  if (error) throw new Error(`thread: ${error.message}`);
   return ((data ?? []) as Row[]).reverse().map((m) => ({
     id: str(m.id),
     role: m.role === "assistant" ? "assistant" : "user",

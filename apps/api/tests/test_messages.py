@@ -267,13 +267,15 @@ def test_quiz_falls_back_to_the_syllabus_version_when_ai_is_down(
     assert "answer" not in block["questions"][0]
 
 
-def test_ai_questions_and_flashcards(client: TestClient) -> None:
+def test_ai_questions_and_flashcards(client: TestClient, db: FakeDb) -> None:
     q = next(d for e, d in send(client, "important questions for java") if e == "block")
     assert [i["marks"] for i in q["items"]] == [2, 2, 5, 5, 10] and q["items"][0][
         "q"
     ] == "AI 2-mark question"
     f = next(d for e, d in send(client, "flashcards for java") if e == "block")
     assert f["cards"][0] == {"front": "Term 0", "back": "Meaning 0"}
+    # stored with an id, so reviews can be recorded against it
+    assert db.state["content"][f["contentId"]]["payload"]["cards"] == f["cards"]
 
 
 # ---- no half-written rows ------------------------------------------------------------------------

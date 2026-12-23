@@ -24,8 +24,9 @@ export async function deleteSession(id: string): Promise<Result> {
   }
 }
 
+/** The plan column is written whole, so the topics the student called weak go back with the steps. */
 export async function updatePlanSteps(plan: Plan): Promise<Result> {
-  const { error } = await db().from("study_plans").update({ plan: { steps: plan.steps }, updated_at: new Date().toISOString() }).eq("id", plan.id);
+  const { error } = await db().from("study_plans").update({ plan: { steps: plan.steps, weak: plan.weak ?? [] }, updated_at: new Date().toISOString() }).eq("id", plan.id);
   return fail(error);
 }
 
@@ -39,5 +40,13 @@ export async function updateProfile(userId: string, p: Partial<Demo["profile"]>)
   if (p.formats !== undefined) row.formats = p.formats;
   if (!Object.keys(row).length) return {};
   const { error } = await db().from("profiles").update(row).eq("id", userId);
+  return fail(error);
+}
+
+/** One row per card, counted once by rewards. Nothing to show if it fails: the deck still works. */
+export async function recordCardReview(contentId: string, card: number, known: boolean): Promise<Result> {
+  const { error } = await db()
+    .from("flashcard_reviews")
+    .upsert({ content_id: contentId, card_idx: card, box: known ? 2 : 1 }, { onConflict: "user_id,content_id,card_idx" });
   return fail(error);
 }

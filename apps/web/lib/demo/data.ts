@@ -14,9 +14,10 @@ export type PlanStep = {
   end?: string; // ISO
   minutes?: number;
   done: boolean;
+  doneAt?: number; // epoch ms of the tick; rewards count the checkpoint on that day
 };
 export type Mode = "sprint" | "crash" | "steady" | "deep";
-export type Plan = { id: string; sessionId: string; subject: string; deadline: string; mode: Mode; hours: number; steps: PlanStep[] };
+export type Plan = { id: string; sessionId: string; subject: string; deadline: string; mode: Mode; hours: number; steps: PlanStep[]; weak?: string[] };
 export type FileStatus = "uploading" | "scanning" | "processing" | "ready" | "failed";
 export type StudyFile = {
   id: string;
@@ -38,7 +39,7 @@ export type Block =
   | { type: "notes"; topic: string; text: Record<Lang, string>; sources?: string[]; lang?: Lang }
   | { type: "questions"; topic: string; items: { marks: 2 | 5 | 10; q: string }[] }
   | { type: "quiz"; topic: string; questions: QuizQuestion[]; contentId?: string }
-  | { type: "flashcards"; topic: string; cards: Flashcard[] }
+  | { type: "flashcards"; topic: string; cards: Flashcard[]; contentId?: string }
   | { type: "text"; text: string; sources?: string[] };
 export type Message = {
   id: string;

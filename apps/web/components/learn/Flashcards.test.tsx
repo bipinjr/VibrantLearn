@@ -1,5 +1,5 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { Flashcards } from "./Flashcards";
 
 const CARDS = [
@@ -13,7 +13,8 @@ describe("flashcards", () => {
   afterEach(cleanup);
 
   it("shows the cards marked Again first next time", async () => {
-    render(<Flashcards cards={CARDS} />);
+    const onReview = vi.fn();
+    render(<Flashcards cards={CARDS} onReview={onReview} />);
     press("Know it");
     await screen.findByText("Card 2 of 3");
     press("Again");
@@ -21,5 +22,6 @@ describe("flashcards", () => {
     press("Know it");
     fireEvent.click(await screen.findByRole("button", { name: /Go again/ }));
     expect(screen.getByRole("button", { name: /^B\?/ })).toBeInTheDocument();
+    expect(onReview.mock.calls).toEqual([[0, true], [1, false], [2, true]]); // every card counts for rewards
   });
 });

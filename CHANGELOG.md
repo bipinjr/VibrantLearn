@@ -24,6 +24,10 @@ Work in progress is tracked in [BUILD_PLAN.md](BUILD_PLAN.md).
 - **Teacher portal:** a missed background refresh no longer wipes a half-filled form; a suspended teacher can reach the appeal page; the camera check works when arriving from another page, and the camera turns off when leaving.
 - **Flashcards marked "Again"** come back first on "Go again", as the app says.
 - "How it works", "Your notes" and "Live classes" links work from the privacy and terms pages.
+- **Rewards count checkpoints and flashcards.** Ticking a checkpoint and reviewing a card never earned the points and badges the Rewards page promises.
+- **Ticking a step keeps your weak topics.** Before, the first tick erased them, so teachers stopped seeing the demand for them.
+- **When our side is down, students see "This page didn't load" and a retry**, instead of being sent back to profile setup or shown an empty account.
+- A shared class link goes to that class in the list, and a report that couldn't be sent says so.
 
 ### Added
 - Full documentation set: architecture, database, API, testing, accessibility, privacy, content style, glossary, roadmap, deployment, runbook, ADR convention, contributing guide.

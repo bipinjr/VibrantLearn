@@ -5,11 +5,15 @@ Run it against a throwaway database, never production: it creates users, plans a
 
 import uuid
 from datetime import UTC, datetime, timedelta
+from typing import Any
 
 import psycopg
+import psycopg.rows
 from fastapi.testclient import TestClient
 from psycopg.types.json import Jsonb
 
+from app.core.config import get_settings
+from app.services import study
 from tests.test_classes_e2e import Judge, env, move, person, sql  # noqa: F401 - env is a fixture
 
 T = "Database Management Systems"
@@ -237,6 +241,63 @@ def test_teacher_dashboard_and_rewards(env: tuple[TestClient, Judge]) -> None:  
     lb = api.get("/api/v1/me/rewards/leaderboard", headers=s_h).json()
     assert lb["my_rank"] is not None and any(x["me"] and x["points"] >= 30 for x in lb["board"])
     assert set(lb["board"][0]) == {"rank", "username", "points", "me"}
+
+
+def as_student(uid: str, q: str, args: tuple[object, ...]) -> None:
+    """Runs a write the way the browser does: the authenticated role, with RLS and column grants."""
+    with psycopg.connect(get_settings().database_url.get_secret_value()) as c:
+        c.execute("select set_config('request.jwt.claim.sub', %s, true)", (uid,))
+        c.execute("set local role authenticated")
+        c.execute(q, args)
+
+
+def test_ticks_and_flashcards_earn_points(env: tuple[TestClient, Judge]) -> None:  # noqa: F811
+    api, _ = env
+    uid, h = person("pts")
+    plan_for(uid, T, 40, ["normalization"])
+
+    def rewards() -> dict[str, Any]:
+        return dict(api.get("/api/v1/me/rewards", headers=h).json())
+
+    assert rewards()["total"] == 0
+    now_ms = int(datetime.now(UTC).timestamp() * 1000)
+    steps = [
+        {"id": "a", "kind": "checkpoint", "done": True, "doneAt": now_ms - 1},
+        {"id": "b", "kind": "checkpoint", "done": True},  # ticked before doneAt existed
+        {"id": "c", "kind": "checkpoint", "done": True, "doneAt": "nonsense"},
+        {"id": "d", "kind": "checkpoint", "done": True, "doneAt": 9e30},  # not a real time
+        {"id": "e", "kind": "checkpoint", "done": False},
+        {
+            "id": "f",
+            "kind": "block",
+            "done": True,
+            "doneAt": now_ms - 1,
+        },  # a topic, not a checkpoint
+        "junk",
+    ]
+    tick = "update public.study_plans set plan = %s where user_id = %s"
+    as_student(uid, tick, (Jsonb({"steps": steps, "weak": ["normalization"]}), uid))
+    r = rewards()
+    assert r["total"] == r["week"] == 40 and r["streak"] == 1 and r["studied_today"]
+    assert next(b for b in r["badges"] if b["id"] == "first_step")["earned"]
+
+    # Flashcards: the deck is stored with an id, and each card counts once however often it's seen.
+    sid = sql("select id from public.study_sessions where user_id = %s", (uid,))[0][0]
+    with psycopg.connect(get_settings().database_url.get_secret_value()) as c:
+        c.row_factory = psycopg.rows.dict_row  # type: ignore[assignment]
+        deck = study.store_cards(c, uid, str(sid), T, "en", [{"front": "f", "back": "b"}])  # type: ignore[arg-type]
+    review = (
+        "insert into public.flashcard_reviews (content_id, card_idx, box) values (%s, %s, %s) "
+        "on conflict (user_id, content_id, card_idx) do update set content_id = excluded.content_id, "
+        "card_idx = excluded.card_idx, box = excluded.box"
+    )
+    for card, box in ((0, 1), (0, 2), (1, 2)):
+        as_student(uid, review, (deck, card, box))
+    assert rewards()["total"] == 42
+
+    # A plan that isn't shaped like one never breaks the page for its owner or the leaderboard.
+    as_student(uid, tick, (Jsonb({"steps": "x"}), uid))
+    assert rewards()["total"] == 2
 
 
 def test_rls_new_tables_closed() -> None:

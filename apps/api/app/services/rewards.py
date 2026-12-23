@@ -22,10 +22,25 @@ BADGES = [
     ("streak_7", "Seven evenings", "Studied 7 days in a row"),
 ]
 
+# Ticks live in the plan's own jsonb, which the student's browser writes: `doneAt` (epoch ms) counts
+# only if it is a number between the plan's creation and now. Anything else falls back to the day
+# the plan was made (also right for steps ticked before `doneAt` existed), never to an SQL error.
 _EVENTS = """
-with ev as (
-  select user_id, ((done_at + interval '330 minutes')::date) as d, 'checkpoint' as k, 10 as pts
-    from public.plan_checkpoints where done_at is not null and done_at >= %(since)s and user_id = any(%(users)s)
+with ticks as (
+  select p.user_id,
+         case when jsonb_typeof(s -> 'doneAt') = 'number' then
+           case when (s ->> 'doneAt')::numeric between extract(epoch from p.created_at) * 1000
+                                                   and extract(epoch from now()) * 1000
+                then to_timestamp(((s ->> 'doneAt')::numeric / 1000)::double precision)
+                else p.created_at end
+         else p.created_at end as at
+    from public.study_plans p
+    cross join lateral jsonb_array_elements(
+      case when jsonb_typeof(p.plan -> 'steps') = 'array' then p.plan -> 'steps' else '[]'::jsonb end) as s
+   where p.user_id = any(%(users)s) and s ->> 'kind' = 'checkpoint' and s -> 'done' = 'true'::jsonb
+), ev as (
+  select user_id, ((at + interval '330 minutes')::date) as d, 'checkpoint' as k, 10 as pts
+    from ticks where at >= %(since)s
   union all
   select user_id, ((created_at + interval '330 minutes')::date), 'quiz',
          15 + case when score::numeric / total >= 0.8 then 10 else 0 end

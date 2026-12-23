@@ -295,7 +295,7 @@ export function DemoProvider({ seed, children, account }: { seed: Demo; children
   );
 
   const toggleStep = useCallback(
-    (planId: string, stepId: string) => changePlan(planId, (p) => ({ ...p, steps: p.steps.map((st) => (st.id === stepId ? { ...st, done: !st.done } : st)) })),
+    (planId: string, stepId: string) => changePlan(planId, (p) => ({ ...p, steps: p.steps.map((st) => (st.id === stepId ? { ...st, done: !st.done, doneAt: st.done ? undefined : Date.now() } : st)) })),
     [changePlan],
   );
 

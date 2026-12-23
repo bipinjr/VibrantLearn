@@ -13,12 +13,13 @@ export default async function OnboardingPage() {
   if (!userId) redirect("/login?next=/onboarding");
 
   // RLS limits this to the user's own row.
-  const { data: profile } = await supabase
+  const { data: profile, error } = await supabase
     .from("profiles")
     .select("username, university, course, semester, scheme, language, style, formats, onboarded_at")
     .eq("id", userId)
     .maybeSingle();
 
+  if (error) throw new Error(`profile: ${error.message}`); // never restart setup because a read failed
   if (profile?.onboarded_at) redirect("/app");
 
   const draft: ProfileDraft = {
