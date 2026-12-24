@@ -15,6 +15,7 @@ from app.core import audit
 from app.core.errors import ApiError
 from app.core.storage import Storage
 from app.files.verify import FileRejectedError, check_signature
+from app.services import syllabus
 from app.services.classes import Conn, teacher
 
 DOC_EXTS = ("pdf", "jpg", "jpeg", "png")
@@ -22,13 +23,8 @@ DOC_MAX_BYTES = 5 * 1024 * 1024
 REVIEW_PROMISE = "Under review, usually within 2 days."
 
 
-def subjects(conn: Conn) -> list[str]:
-    rows = conn.execute("select distinct subject from public.syllabi order by subject").fetchall()
-    return [str(r["subject"]) for r in rows]
-
-
 def check_subjects(conn: Conn, picked: list[str]) -> None:
-    unknown = sorted(set(picked) - set(subjects(conn)))
+    unknown = sorted(set(picked) - set(syllabus.subjects(conn)))
     if unknown:
         raise ApiError(
             422,
@@ -153,44 +149,46 @@ def queue(conn: Conn, storage: Storage, user_id: str) -> list[dict[str, Any]]:
         "from public.teachers t join auth.users u on u.id = t.user_id "
         "where t.status in ('pending', 'rejected') order by t.submitted_at nulls last limit 100"
     ).fetchall()
-    out = []
-    for r in rows:
-        docs = conn.execute(
-            "select kind, path from internal.teacher_documents where user_id = %s order by kind",
-            (r["user_id"],),
-        ).fetchall()
-        doc = r["document_path"]
-        out.append(
-            {
-                "user_id": str(r["user_id"]),
-                "display_name": r["display_name"],
-                "email": r["email"],
-                "organisation": r["organisation"],
-                "qualification": r["qualification"],
-                "experience_years": r["experience_years"],
-                "subjects": r["subjects"],
-                "bio": r["bio"],
-                "status": r["status"],
-                "review_note": r["review_note"],
-                "submitted_at": r["submitted_at"].isoformat() if r["submitted_at"] else None,
-                "document_url": storage.signed_download_url(
-                    str(doc), 600, f"document.{str(doc).rsplit('.', 1)[1]}"
-                )
-                if doc
-                else None,
-                "institution_code": r["institution_code"],
-                "documents": [
-                    {
-                        "kind": str(d["kind"]),
-                        "url": storage.signed_download_url(
-                            str(d["path"]), 600, f"{d['kind']}.{str(d['path']).rsplit('.', 1)[1]}"
-                        ),
-                    }
-                    for d in docs
-                ],
-            }
-        )
-    return out
+    # One query for everyone's documents and one signing call for every link, not one per teacher.
+    docs: dict[str, list[tuple[str, str]]] = {str(r["user_id"]): [] for r in rows}
+    if rows:
+        for d in conn.execute(
+            "select user_id, kind, path from internal.teacher_documents "
+            "where user_id = any(%s::uuid[]) order by kind",
+            (list(docs),),
+        ).fetchall():
+            docs[str(d["user_id"])].append((str(d["kind"]), str(d["path"])))
+    wanted = [(str(r["document_path"]), "document") for r in rows if r["document_path"]]
+    wanted += [(path, kind) for ds in docs.values() for kind, path in ds]
+    names = [(path, f"{name}.{path.rsplit('.', 1)[1]}") for path, name in wanted]
+    urls = dict(zip(names, storage.signed_download_urls(names, 600), strict=True))
+
+    def link(path: str, name: str) -> str:
+        return urls[(path, f"{name}.{path.rsplit('.', 1)[1]}")]
+
+    return [
+        {
+            "user_id": str(r["user_id"]),
+            "display_name": r["display_name"],
+            "email": r["email"],
+            "organisation": r["organisation"],
+            "qualification": r["qualification"],
+            "experience_years": r["experience_years"],
+            "subjects": r["subjects"],
+            "bio": r["bio"],
+            "status": r["status"],
+            "review_note": r["review_note"],
+            "submitted_at": r["submitted_at"].isoformat() if r["submitted_at"] else None,
+            "document_url": link(str(r["document_path"]), "document")
+            if r["document_path"]
+            else None,
+            "institution_code": r["institution_code"],
+            "documents": [
+                {"kind": kind, "url": link(path, kind)} for kind, path in docs[str(r["user_id"])]
+            ],
+        }
+        for r in rows
+    ]
 
 
 def review(conn: Conn, reviewer_id: str, user_id: str, decision: str, note: str) -> dict[str, Any]:

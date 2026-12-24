@@ -12,6 +12,11 @@ Day-to-day work is logged in [MEMORY.md](MEMORY.md) → *Session log*. This file
 
 Work in progress is tracked in [BUILD_PLAN.md](BUILD_PLAN.md).
 
+### Changed
+- **The class list and the review queue load in a fixed number of database queries**, however many classes or teachers they show (65 classes: 133 queries before, 5 now). Review links are signed in one storage request.
+- **"I'm interested" and star ratings answer at once**, and go back with a message if the save fails.
+- Syllabus subjects and topics in the teacher portal are kept in memory for 10 minutes. New indexes for the app layout's message read and for tonight's demand (migration `20261224052000`).
+
 ### Security
 - Live-class chat bot can no longer be talked out of hiding a message by text inside the message.
 - Preview deployments refuse to start with production database secrets and are hidden from search engines.

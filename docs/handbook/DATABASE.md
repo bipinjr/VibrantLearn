@@ -98,6 +98,8 @@ Index: `(user_id, updated_at desc)` — the sidebar's query.
 | `intent` | text | what the parser decided |
 | `served_from` | text | `ml` · `cache` · `llm` — the token-saving metric |
 
+Indexes: `(session_id, created_at)` for the thread, `(user_id, created_at desc)` for the app layout's "newest replies".
+
 **Access:** owner reads. **Only the API writes** (`POST /api/v1/sessions/{id}/messages`): a client that could insert here could invent assistant replies or fake the `served_from` metric (migration `20261016100620`).
 
 ### 3.4 `files` and `file_chunks`
@@ -131,6 +133,8 @@ This is the table that makes the product *flexible*: a new subject is rows, not 
 ### 3.6 `study_plans` and `plan_checkpoints`
 
 `study_plans`: `session_id`, `user_id`, `subject`, `deadline_at`, `mode`, `hours_available numeric(5,1)`, `language`, `style`, `formats`, **`plan jsonb`** (the steps), `cache_key`, `version`.
+
+Index `(deadline_at)`: "Tonight's demand" reads every plan due this week, across students.
 
 The timetable is one jsonb document on purpose: it is always read whole, always written whole, and its shape changes as the scheduler improves. Splitting steps into rows would buy nothing and cost a join on every render.
 

@@ -12,7 +12,7 @@ from app.core import ratelimit
 from app.core.auth import CurrentUser
 from app.core.db import get_conn
 from app.core.errors import ApiError
-from app.services import class_chat, classes, demand, health, rewards
+from app.services import class_chat, classes, demand, health, rewards, syllabus
 
 router = APIRouter()
 Conn = Annotated[psycopg.Connection[dict[str, object]], Depends(get_conn)]
@@ -80,7 +80,7 @@ def tonight_demand(user: CurrentUser, conn: Conn) -> dict[str, Any]:
 def subject_topics(
     user: CurrentUser, conn: Conn, subject: Annotated[str, Query(min_length=2, max_length=120)]
 ) -> dict[str, Any]:
-    return {"topics": classes.topics_for(conn, subject)}
+    return {"topics": syllabus.topics_for(conn, subject)}
 
 
 @router.get("/teachers/{teacher_id}/public")
