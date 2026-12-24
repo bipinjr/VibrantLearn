@@ -12,7 +12,7 @@ from app.core.auth import CurrentUser
 from app.core.db import get_conn
 from app.core.errors import ApiError
 from app.core.storage import Storage, get_storage
-from app.services import teachers
+from app.services import syllabus, teachers
 
 router = APIRouter()
 Conn = Annotated[psycopg.Connection[dict[str, object]], Depends(get_conn)]
@@ -51,7 +51,7 @@ class ReviewIn(BaseModel):
 
 @router.get("/teachers/subjects")
 def list_subjects(user: CurrentUser, conn: Conn) -> dict[str, Any]:
-    return {"subjects": teachers.subjects(conn)}
+    return {"subjects": syllabus.subjects(conn)}
 
 
 @router.post("/teachers/document/upload-url")

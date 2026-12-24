@@ -167,6 +167,7 @@ v0.5 adds teachers, live classes and payments ([ROADMAP.md](ROADMAP.md)). The cu
 | A student's sessions, messages, plans | Postgres | Everywhere | Loaded by `lib/account/load.ts` |
 | Demo data | `localStorage` | That browser only | Never the product's source of truth |
 | Theme, UI language | `localStorage` + `vl_ui_lang` cookie | That browser | Cookie so the server renders the right language on first paint |
+| Syllabus subjects and topics | API memory (`services/syllabus.py`) | 10 minutes | Shared reference data only; never a user's rows |
 | LLM results | `internal.llm_cache` | 30 days | Keyed by prompt version + model + source hash |
 | Rate counters | `internal.rate_limits` | Window length | Fixed-window, one atomic upsert |
 | Uploaded files | Supabase Storage, private | Until deleted | Served via short-lived signed URLs |

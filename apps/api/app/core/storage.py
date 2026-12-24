@@ -24,6 +24,7 @@ class Storage(Protocol):
     def delete(self, paths: list[str]) -> None: ...
     def signed_upload_url(self, path: str) -> str: ...
     def signed_download_url(self, path: str, expires_in: int, filename: str) -> str: ...
+    def signed_download_urls(self, files: list[tuple[str, str]], expires_in: int) -> list[str]: ...
     def download(self, path: str, max_bytes: int) -> bytes: ...
 
 
@@ -89,6 +90,21 @@ class SupabaseStorage:
         )
         # download=… makes Storage send Content-Disposition: attachment (never render inline).
         return f"{self.base}{r.json()['signedURL']}&download={quote(filename)}"
+
+    def signed_download_urls(self, files: list[tuple[str, str]], expires_in: int) -> list[str]:
+        """Links for many (path, filename) pairs in one call, in the same order."""
+        if not files:
+            return []
+        paths = list(dict.fromkeys(path for path, _ in files))
+        r = self._check(
+            self.http.post(
+                f"{self.base}/object/sign/{BUCKET}", json={"expiresIn": expires_in, "paths": paths}
+            )
+        )
+        signed = {row["path"]: row["signedURL"] for row in r.json() if row.get("signedURL")}
+        if len(signed) != len(paths):
+            raise ApiError(502, "storage_error", "File storage didn't respond. Try again.")
+        return [f"{self.base}{signed[path]}&download={quote(name)}" for path, name in files]
 
     def download(self, path: str, max_bytes: int) -> bytes:
         with self.http.stream("GET", f"{self.base}/object/authenticated/{BUCKET}/{path}") as r:

@@ -2,7 +2,7 @@
 
 import { Star } from "lucide-react";
 import Link from "next/link";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Main, PageHeader, PageTransition } from "@/components/app/Page";
 import { ApiError } from "@/lib/api/client";
 import { listClasses, rateClass, setInterest, type LiveClass } from "@/lib/api/classes";
@@ -18,11 +18,13 @@ function Rate({ classId, initial }: { classId: string; initial: number | null })
   const [stars, setStars] = useState(initial);
   const [problem, setProblem] = useState<string | null>(null);
   async function pick(n: number) {
+    const before = stars;
     setProblem(null);
+    setStars(n); // instant; put back if the save fails
     try {
       await rateClass(classId, n);
-      setStars(n);
     } catch (e) {
+      setStars(before);
       setProblem(e instanceof ApiError ? e.message : t("Couldn't save your rating. Try again."));
     }
   }
@@ -41,23 +43,29 @@ function Rate({ classId, initial }: { classId: string; initial: number | null })
   );
 }
 
-function Row({ c, nowIso, onChange }: { c: LiveClass; nowIso: string; onChange: () => void }) {
+function Row({ c, nowIso, onChange }: { c: LiveClass; nowIso: string; onChange: (id: string, patch: Partial<LiveClass>) => void }) {
   const { t, lang } = useUi();
-  const [busy, setBusy] = useState(false);
+  const saving = useRef(false);
   const [problem, setProblem] = useState<string | null>(null);
   const live = c.phase === "grace" || c.phase === "open" || (c.mine_teaching && c.phase === "teacher_early");
   const short = c.interested < c.min_students;
 
   async function toggle() {
-    setBusy(true);
+    if (saving.current) return; // a double tap must not undo itself
+    saving.current = true;
+    const { mine_interested, interested, position } = c;
+    const on = !mine_interested;
     setProblem(null);
+    // Instant. The queue number is the server's to give, so it appears with the answer.
+    onChange(c.id, { mine_interested: on, interested: Math.max(0, interested + (on ? 1 : -1)), position: null });
     try {
-      await setInterest(c.id, !c.mine_interested);
-      onChange();
+      const saved = await setInterest(c.id, on);
+      onChange(c.id, { mine_interested: saved.mine, interested: saved.interested, position: saved.position });
     } catch (e) {
+      onChange(c.id, { mine_interested, interested, position });
       setProblem(e instanceof ApiError ? e.message : t("Couldn't save that. Try again."));
     } finally {
-      setBusy(false);
+      saving.current = false;
     }
   }
 
@@ -100,7 +108,7 @@ function Row({ c, nowIso, onChange }: { c: LiveClass; nowIso: string; onChange: 
           c.mine_teaching ? (
             <span className="text-sm text-muted">{t("You're teaching")}</span>
           ) : (
-            <button type="button" className={c.mine_interested ? "btn btn-secondary" : "btn btn-primary"} onClick={toggle} disabled={busy} aria-pressed={c.mine_interested}>
+            <button type="button" className={c.mine_interested ? "btn btn-secondary" : "btn btn-primary"} onClick={toggle} aria-pressed={c.mine_interested}>
               {c.mine_interested ? t("Interested") : t("I'm interested")}
             </button>
           )
@@ -116,14 +124,23 @@ export default function ClassesPage() {
   const [classes, setClasses] = useState<LiveClass[] | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
 
+  // Counts changes made here, so a refresh that left before one can't bring the old state back.
+  const edits = useRef(0);
+
   const load = useCallback(() => {
+    const seen = edits.current;
     listClasses()
       .then((c) => {
-        setClasses(c);
+        if (seen === edits.current) setClasses(c);
         setProblem(null);
       })
       .catch((e) => setProblem(e instanceof ApiError ? e.message : t("Couldn't load classes. Check your connection.")));
   }, [t]);
+
+  const change = useCallback((id: string, patch: Partial<LiveClass>) => {
+    edits.current += 1;
+    setClasses((all) => all?.map((c) => (c.id === id ? { ...c, ...patch } : c)) ?? all);
+  }, []);
 
   useEffect(() => {
     if (mode !== "account") return;
@@ -164,7 +181,7 @@ export default function ClassesPage() {
         ) : (
           <ul className="mt-6 divide-y divide-line">
             {classes.map((c) => (
-              <Row key={c.id} c={c} nowIso={now.toISOString()} onChange={load} />
+              <Row key={c.id} c={c} nowIso={now.toISOString()} onChange={change} />
             ))}
           </ul>
         )}

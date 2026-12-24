@@ -30,6 +30,9 @@ class FakeStorage:
     def signed_download_url(self, path: str, expires_in: int, filename: str) -> str:
         return f"https://storage.test/sign/{path}?expires={expires_in}&download={filename}"
 
+    def signed_download_urls(self, files: list[tuple[str, str]], expires_in: int) -> list[str]:
+        return [self.signed_download_url(p, expires_in, name) for p, name in files]
+
     def download(self, path: str, max_bytes: int) -> bytes:
         if path not in self.objects:
             raise ApiError(404, "not_found", "gone")

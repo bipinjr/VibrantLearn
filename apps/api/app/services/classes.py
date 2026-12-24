@@ -23,6 +23,7 @@ import psycopg
 
 from app.core.config import get_settings
 from app.core.errors import ApiError
+from app.services import syllabus
 
 Conn = psycopg.Connection[dict[str, Any]]
 
@@ -178,20 +179,38 @@ def _get(conn: Conn, class_id: str) -> Klass:
     return _klass(r)
 
 
-def _counts(conn: Conn, class_id: str) -> tuple[list[str], set[str]]:
-    queue = [str(r["user_id"]) for r in conn.execute(
-        "select user_id from public.class_signups where class_id = %s order by created_at, user_id", (class_id,)
-    ).fetchall()]  # fmt: skip
-    seated = {str(r["user_id"]) for r in conn.execute(
-        "select user_id from public.class_attendance where class_id = %s and role = 'student'", (class_id,)
-    ).fetchall()}  # fmt: skip
-    return queue, seated
+Counts = tuple[list[str], set[str]]  # interested students in queue order, seated students
 
 
-def settle(conn: Conn, c: Klass, now: datetime) -> Klass:
+def _counts_many(conn: Conn, class_ids: list[str]) -> dict[str, Counts]:
+    """Queue and seats of many classes in two queries, however long the list is."""
+    out: dict[str, Counts] = {i: ([], set()) for i in class_ids}
+    if not class_ids:
+        return out
+    for r in conn.execute(
+        "select class_id, user_id from public.class_signups where class_id = any(%s::uuid[]) "
+        "order by created_at, user_id",
+        (class_ids,),
+    ).fetchall():
+        out[str(r["class_id"])][0].append(str(r["user_id"]))
+    for r in conn.execute(
+        "select class_id, user_id from public.class_attendance "
+        "where class_id = any(%s::uuid[]) and role = 'student'",
+        (class_ids,),
+    ).fetchall():
+        out[str(r["class_id"])][1].add(str(r["user_id"]))
+    return out
+
+
+def _counts(conn: Conn, class_id: str) -> Counts:
+    return _counts_many(conn, [class_id])[class_id]
+
+
+def settle(conn: Conn, c: Klass, now: datetime, counts: Counts | None = None) -> Klass:
+    """`counts` saves the two queries when the caller already has them (listing)."""
     if c.status != "scheduled" or now < c.starts_at:
         return c
-    queue, seated = _counts(conn, c.id)
+    queue, seated = counts or _counts(conn, c.id)
     d = settle_decision(c, len(queue), len(seated), now)
     if d.status == c.status:
         return c
@@ -307,20 +326,6 @@ def apply(conn: Conn, user_id: str, profile: dict[str, Any]) -> dict[str, Any]:
     return t
 
 
-def topics_for(conn: Conn, subject: str) -> list[dict[str, Any]]:
-    """Syllabus topics of a subject (newest syllabus version), for picking 1-4 per class."""
-    rows = conn.execute(
-        "select t.id, t.unit, t.unit_title, t.topic from public.syllabus_topics t "
-        "join public.syllabi s on s.id = t.syllabus_id where s.subject = %s "
-        "and s.version = (select max(version) from public.syllabi where subject = %s) order by t.unit, t.ord",
-        (subject, subject),
-    ).fetchall()
-    return [
-        {"id": str(r["id"]), "unit": r["unit"], "unit_title": r["unit_title"], "topic": r["topic"]}
-        for r in rows
-    ]
-
-
 def create(
     conn: Conn, user_id: str, subject: str, topic: str, level: str, starts_at: datetime, duration_min: int,
     now: datetime | None = None, topic_ids: list[str] | None = None, seat_cap: int = MAX_STUDENTS,
@@ -349,7 +354,7 @@ def create(
         )
     ids = list(dict.fromkeys(topic_ids or []))[:4]
     if ids:
-        valid = {t["id"] for t in topics_for(conn, subject)}
+        valid = {t["id"] for t in syllabus.topics_for(conn, subject)}
         if not set(ids) <= valid:
             raise ApiError(422, "invalid_input", "Pick topics from this subject's syllabus.")
     cap = max(10, min(MAX_STUDENTS, seat_cap))
@@ -487,16 +492,17 @@ def listing(conn: Conn, user_id: str, now: datetime | None = None) -> list[dict[
             "select class_id, stars from internal.class_ratings where user_id = %s", (user_id,)
         ).fetchall()
     }
+    counts = _counts_many(conn, [str(r["id"]) for r in rows])
     out = []
     for r in rows:
-        c = settle(conn, _klass(r), now)
+        queue, seated = counts[str(r["id"])]
+        c = settle(conn, _klass(r), now, (queue, seated))
         reason = r["cancel_reason"]
         if c.status == "cancelled" and r["status"] != "cancelled":  # cancelled just now by settle
             got = conn.execute(
                 "select cancel_reason from public.classes where id = %s", (c.id,)
             ).fetchone()
             reason = got["cancel_reason"] if got else None
-        queue, seated = _counts(conn, c.id)
         out.append(
             {
                 "id": c.id,
