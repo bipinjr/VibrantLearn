@@ -34,6 +34,7 @@ def production_rules(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(s, "class_min_students", 10)
     monkeypatch.setattr(s, "class_min_lead_min", 30)
     monkeypatch.setattr(s, "teacher_auto_verify", False)
+    monkeypatch.setattr(s, "demo_emails", "")
 
 
 def make_token(sub: str, **overrides: object) -> str:

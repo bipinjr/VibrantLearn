@@ -5,7 +5,7 @@
 <a href="https://vibrantlearn.vercel.app"><img src="https://readme-typing-svg.demolab.com?font=Figtree&weight=600&size=22&duration=2600&pause=900&color=FF6A3D&center=true&vCenter=true&width=760&lines=Java+internal+tomorrow+10am+%E2%86%92+a+timed+study+plan;Upload+your+notes+%E2%86%92+answers+with+page+numbers;English+%C2%B7+Kannada+%C2%B7+Hindi+%C2%B7+Kanglish+%C2%B7+Hinglish;Live+evening+classes+with+a+moderation+bot;Teachers+see+demand%2C+never+student+data" alt="What VibrantLearn does"></a>
 
 [![Live site](https://img.shields.io/badge/live-vibrantlearn.vercel.app-FF6A3D?style=for-the-badge&logo=vercel&logoColor=white)](https://vibrantlearn.vercel.app)
-[![API](https://img.shields.io/badge/api-health_ok-14A37F?style=for-the-badge&logo=fastapi&logoColor=white)](https://vibrantlearn-api.vercel.app/api/v1/health)
+[![API](https://img.shields.io/badge/api-live-14A37F?style=for-the-badge&logo=fastapi&logoColor=white)](https://vibrantlearn-api.vercel.app/api/v1/health)
 
 ![Next.js](https://img.shields.io/badge/Next.js_16-1C1633?style=flat-square&logo=nextdotjs)
 ![React](https://img.shields.io/badge/React_19-1C1633?style=flat-square&logo=react)
@@ -16,12 +16,12 @@
 ![Supabase](https://img.shields.io/badge/Supabase_Postgres-1C1633?style=flat-square&logo=supabase)
 ![scikit-learn](https://img.shields.io/badge/scikit--learn-1C1633?style=flat-square&logo=scikitlearn)
 ![Groq](https://img.shields.io/badge/Groq_LLM-1C1633?style=flat-square)
-![Tests](https://img.shields.io/badge/automated_checks-470%2B_passing-14A37F?style=flat-square)
+![Tests](https://img.shields.io/badge/automated_checks-500%2B_passing-14A37F?style=flat-square)
 
 **An AI-powered personalised learning path generator with live classes, built for Indian college students.**<br>
 Built by **Bipin A** and **Darshan H.S.**, BCA, KLE Society's S. Nijalingappa College, Bengaluru (Bengaluru City University).
 
-[**Open the app**](https://vibrantlearn.vercel.app) · [Features](#-what-it-does) · [Screens](#-screens) · [How it works](#-how-it-works) · [Run it](#-run-it-locally) · [Docs](#-documentation)
+[**Open the app**](https://vibrantlearn.vercel.app) · [Features](#-what-it-does) · [Screens](#-screens) · [How it works](#-how-it-works) · [Run it](#-run-it) · [Docs](#-documentation)
 
 </div>
 
@@ -121,11 +121,11 @@ Every class chat message is checked before anyone else sees it, in English, Kann
 </tr>
 <tr>
 <td><img src="docs/features-guide/screenshots/15-quiz.jpg" alt="Quiz graded on the server"></td>
-<td><img src="docs/readme/landing-live.jpg" alt="Live classes and teacher call to action"></td>
+<td><img src="docs/readme/landing-live.jpg" alt="Tonight's live classes, with how many students are interested"></td>
 </tr>
 <tr>
 <td align="center"><sub>Quizzes are graded on the server</sub></td>
-<td align="center"><sub>Students plan, teachers teach tonight</sub></td>
+<td align="center"><sub>Tonight's live classes fill up before they start</sub></td>
 </tr>
 </table>
 
@@ -201,27 +201,34 @@ flowchart LR
 
 | Suite | Tool | Count |
 |---|---|---|
-| Web components and logic | Vitest | **158** |
-| API services and routes | pytest | **252** |
+| Web components and logic | Vitest | **172** |
+| API services and routes | pytest | **265** |
 | Database security | pgTAP | **64** |
 | Browser walkthrough | Playwright | 17 steps at 3 screen sizes |
 | Live-site checks | Playwright | 26 (pages, sign-in guards, headers, API, 360 px fit) |
 | Static checks | ESLint, `tsc`, ruff, `mypy --strict` | clean |
+| Known vulnerabilities (web, production packages) | `pnpm audit` | none |
 
-## 🚀 Run it locally
+## 🚀 Run it
 
-**On the live site:** press **Sign in as the demo student** on [/login](https://vibrantlearn.vercel.app/login) or **Sign in as the demo teacher** on [/teach/login](https://vibrantlearn.vercel.app/teach/login). No password needed.
+**On the live site (nothing to install):** press **Sign in as the demo student** on [/login](https://vibrantlearn.vercel.app/login) or **Sign in as the demo teacher** on [/teach/login](https://vibrantlearn.vercel.app/teach/login). No password needed.
 
 **Quick local demo (Node.js 20+, no account or database needed):** double-click `START-DEMO.bat` or run `npm run demo`, then press **Try the demo** at http://localhost:3000.
 
-**Full app:**
+**Full app** (needs [Node.js 20+](https://nodejs.org), [uv](https://docs.astral.sh/uv/) and both `.env` files below). Open this folder in Antigravity or VS Code and run each block in its own terminal:
 
 ```bash
-# web
-cd apps/web && pnpm install && pnpm dev              # http://localhost:3000
+# terminal 1: web
+cd apps/web
+npx pnpm@12.10.1 install
+npx pnpm@12.10.1 dev      # http://localhost:3000
+```
 
-# api
-cd apps/api && uv sync && uv run uvicorn app.main:app --reload --port 8000
+```bash
+# terminal 2: API
+cd apps/api
+uv sync
+uv run uvicorn app.main:app --reload --port 8000
 ```
 
 <details>
