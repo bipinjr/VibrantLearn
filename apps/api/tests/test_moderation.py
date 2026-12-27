@@ -84,3 +84,32 @@ def test_bot_notice_counts_up_then_removes() -> None:
     )
     assert notice("user.a", "contact", 2).endswith("Warning 2 of 3.")
     assert notice("user.a", "threat", 3) == "Removed user.a from this class after 3 warnings."
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "9876501234 7pm",
+        "9876501234 9876501235",
+        "call me on 9876501234 10",
+        "98765 01234 8 pm",
+        "+91 9876501234 9",
+        "9 8 7 6 5 0 1 2 3 4",
+    ],
+)
+def test_a_phone_number_is_hidden_whatever_follows_it(text: str) -> None:
+    assert check(text).category == "contact"
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "1024 2048 4096 8192",
+        "2026-12-28 10:00",
+        "array 1 2 3 4 5 6 7 8 9 10 11 12",
+        "9876501234235816",
+        "65536 is 2 to the power 16",
+    ],
+)
+def test_ordinary_numbers_stay_visible(text: str) -> None:
+    assert not check(text).hide

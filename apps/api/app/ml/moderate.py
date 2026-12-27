@@ -48,10 +48,14 @@ def _rules() -> dict[str, tuple[re.Pattern[str] | None, tuple[str, ...]]]:
 
 
 _DIGITS = re.compile(r"\+?\d[\d\s().-]{8,}\d")
+# A number written whole or 5+5, even with other digits after it ("98450 12345 7pm").
+_MOBILE = re.compile(r"(?<!\d)(?:91[\s.-]?)?[6-9]\d{4}[\s.-]?\d{5}(?!\d)")
 
 
 def _phone(s: str) -> bool:
     """An Indian mobile number however it's spaced: 98450 12345, +91-98450-12345."""
+    if _MOBILE.search(s):
+        return True
     for m in _DIGITS.finditer(s):
         d = re.sub(r"\D", "", m.group(0))
         if (len(d) == 10 and d[0] in "6789") or (

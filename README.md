@@ -201,8 +201,8 @@ flowchart LR
 
 | Suite | Tool | Count |
 |---|---|---|
-| Web components and logic | Vitest | **174** |
-| API services and routes | pytest | **268** |
+| Web components and logic | Vitest | **175** |
+| API services and routes | pytest | **280** |
 | Database security | pgTAP | **64** |
 | Browser walkthrough | Playwright | 17 steps at 3 screen sizes |
 | Live-site checks | Playwright | 26 (pages, sign-in guards, headers, API, 360 px fit) |

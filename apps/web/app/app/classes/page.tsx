@@ -86,7 +86,7 @@ function Row({ c, nowIso, onChange }: { c: LiveClass; nowIso: string; onChange: 
             <span className="text-muted">
               {short ? `. ${t("Needs {min} to run.", { min: c.min_students })}` : `. ${t("Up to {max} seats.", { max: c.max_students })}`}
             </span>
-            {c.mine_interested && c.position ? <span className="text-muted">. {t("You're number {n} in the queue.", { n: c.position })}</span> : null}
+            {c.mine_interested && c.position ? <span className="text-muted">{" "}{t("You're number {n} in the queue.", { n: c.position })}</span> : null}
           </p>
         )}
         {problem ? <p role="alert" className="mt-1 text-sm text-danger">{problem}</p> : null}

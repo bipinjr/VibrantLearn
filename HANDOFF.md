@@ -41,8 +41,8 @@ Indian college students cram for internals and semester exams with no plan, ofte
 
 | Check | Last result |
 |---|---|
-| Web tests (Vitest) | 174 passed, 1 skipped, 27 Dec |
-| API tests (pytest) | 268 passed, 10 skipped (these need a test database), 27 Dec |
+| Web tests (Vitest) | 175 passed, 1 skipped, 28 Dec |
+| API tests (pytest) | 280 passed, 10 skipped (these need a test database), 28 Dec |
 | Browser walkthrough of the local demo | 17 of 17 steps, with AI on and with no AI key, 27 Dec |
 | Lint and strict types, web and API | Clean, 27 Dec |
 | Production build | Passes on Next.js 16.4.6, 27 Dec |
