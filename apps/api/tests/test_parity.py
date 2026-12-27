@@ -6,12 +6,14 @@ Fixture: tests/fixtures/parity.json, written by apps/web/lib/demo/parity.dump.te
 import json
 from datetime import datetime
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Any
 
 import pytest
 
 from app.ml.parse import parse_request
 from app.ml.scheduler import Topic, build_plan
+from app.services.reply import find_topic
 
 FIX: dict[str, Any] = json.loads(
     (Path(__file__).parent / "fixtures/parity.json").read_text("utf-8")
@@ -83,3 +85,9 @@ def test_late_night_crash_plan_still_teaches() -> None:
     names = {x.topic for x in t}
     assert any(s["kind"] == "block" and s["title"] in names for s in steps)
     assert steps[-2]["title"] == "15-minute mock test"
+
+
+def test_topic_match_ignores_the_subjects_own_name() -> None:
+    ctx: Any = SimpleNamespace(topics_for=topics, subjects=["Python Programming"])
+    found = find_topic(ctx, "Python Programming", "raise in python")
+    assert found and found.topic == "Exception handling"

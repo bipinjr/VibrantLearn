@@ -38,7 +38,11 @@ const short = (s: string) => s.replace(" Programming", "").replace("Database Man
 function findTopic(subject: string | undefined, hint: string | undefined): Topic | undefined {
   const pool = subject ? topicsFor(subject) : SUBJECTS.flatMap(topicsFor);
   if (!hint) return subject ? priority(subject)[0] : undefined;
-  const words = hint.toLowerCase().split(/\W+/).filter((w) => w.length > 2);
+  const all = hint.toLowerCase().split(/\W+/).filter((w) => w.length > 2);
+  // "loops in python" is about loops: the subject's own name must not pick "Features of Python".
+  const own = subject?.toLowerCase().split(" ") ?? [];
+  const specific = all.filter((w) => !own.includes(w));
+  const words = specific.length ? specific : all;
   let best: Topic | undefined;
   let score = 0;
   // Topic-name hits count double; ties go to the topic that carries more exam weight.

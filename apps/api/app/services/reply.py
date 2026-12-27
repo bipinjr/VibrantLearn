@@ -81,6 +81,8 @@ def find_topic(ctx: Ctx, subject: str | None, hint: str | None) -> Topic | None:
     if not hint:
         return priority(pool)[0] if subject and pool else None
     words = [w for w in re.split(r"\W+", hint.lower(), flags=_A) if len(w) > 2]
+    # "loops in python" is about loops: the subject's own name must not pick "Features of Python".
+    words = [w for w in words if w not in (subject or "").lower().split()] or words
     best: Topic | None = None
     score = 0
 

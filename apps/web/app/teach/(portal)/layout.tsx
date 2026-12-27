@@ -7,7 +7,7 @@ import { TeachShell } from "@/components/teach/Shell";
 import { ThemeToggle } from "@/components/theme/ThemeToggle";
 import { UiLangProvider } from "@/lib/i18n/context";
 import { isLang, UI_LANG_COOKIE } from "@/lib/i18n/ui";
-import { getUserId } from "@/lib/supabase/server";
+import { createClient, getUserId } from "@/lib/supabase/server";
 
 export const metadata: Metadata = { title: { default: "Teacher", template: "%s | VibrantLearn" } };
 
@@ -15,6 +15,14 @@ export const metadata: Metadata = { title: { default: "Teacher", template: "%s |
 export default async function TeacherLayout({ children }: LayoutProps<"/teach">) {
   const userId = await getUserId();
   if (!userId) redirect("/teach/login?next=/teach");
+  // The mirror of app/app/layout.tsx: a student account that isn't a teacher goes back to the study app.
+  // Teaching needs its own account, made at /teach/signup. (An account that is already both keeps both.)
+  const supabase = await createClient();
+  const [teacher, student] = await Promise.all([
+    supabase.from("teachers").select("user_id").eq("user_id", userId).maybeSingle(),
+    supabase.from("profiles").select("onboarded_at").eq("id", userId).maybeSingle(),
+  ]);
+  if (!teacher.error && !teacher.data && student.data?.onboarded_at) redirect("/app");
   const saved = (await cookies()).get(UI_LANG_COOKIE)?.value;
   return (
     <UiLangProvider initial={isLang(saved) ? saved : "en"}>

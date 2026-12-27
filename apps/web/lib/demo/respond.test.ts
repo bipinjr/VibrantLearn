@@ -49,6 +49,11 @@ describe("respond: message in, study material out", () => {
     expect(r.plan?.mode).toBe("sprint");
   });
 
+  it("matches the topic asked about, not the subject's own name", () => {
+    const notes = respond("explain raise in python", ctx()).blocks[0];
+    expect(notes.type === "notes" && notes.topic).toBe("Exception handling");
+  });
+
   it("explains a topic in all three languages and caches the repeat", () => {
     const c = ctx();
     const r = respond("explain normalization", c);
