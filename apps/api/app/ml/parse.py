@@ -215,7 +215,7 @@ def mode_for(deadline: datetime, now: datetime) -> Mode:
     h = (deadline - now).total_seconds() / 3600
     if h <= 6:
         return "sprint"
-    if h <= 72:
+    if h <= 24 * 7:  # a weekly milestone plan needs at least a week
         return "crash"
     if h <= 24 * 28:
         return "steady"

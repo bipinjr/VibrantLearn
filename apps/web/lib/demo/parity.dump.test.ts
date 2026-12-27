@@ -34,6 +34,8 @@ const plans: Case[] = [
   { subject: "Python Programming", now: N830, deadline: "2026-10-11T04:30:00Z", mode: "crash", hours: 4 },
   { subject: "Computer Networks", now: N0900, deadline: "2026-10-11T08:30:00Z", mode: "crash", hours: 3 },
   { subject: "Data Structures", now: N830, deadline: "2026-10-09T02:30:00Z", mode: "crash", hours: 3 },
+  { subject: "Java Programming", now: N830, deadline: "2026-10-13T04:30:00Z", mode: "crash", hours: 2 },
+  { subject: "Computer Networks", now: N830, deadline: "2026-10-15T04:30:00Z", mode: "crash", hours: 5 },
   { subject: "Data Structures", now: N830, deadline: "2026-10-29T15:00:00Z", mode: "steady" },
   { subject: "Data Structures", now: N830, deadline: "2026-10-22T04:30:00Z", mode: "steady" },
   { subject: "Java Programming", now: N0900, deadline: "2026-11-01T04:30:00Z", mode: "steady", weak: ["exception"] },

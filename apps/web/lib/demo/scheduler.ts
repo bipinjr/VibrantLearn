@@ -77,7 +77,7 @@ export function buildPlan({ subject, deadline, now, mode, hoursPerDay, idPrefix,
         t = new Date(t.getTime() + 5 * MIN);
         used += tp.minutes + 5;
       }
-      if (steps.length && t.getTime() + 10 * MIN <= Math.min(sleep.getTime() + 30 * MIN, deadline.getTime())) {
+      if (used && t.getTime() + 10 * MIN <= Math.min(sleep.getTime() + 30 * MIN, deadline.getTime())) {
         add("checkpoint", d === 0 ? "10-question quiz on tonight's topics" : "Quiz on today's topics", t, 10);
       }
     }

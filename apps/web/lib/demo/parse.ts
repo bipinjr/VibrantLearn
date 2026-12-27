@@ -193,7 +193,7 @@ export function parseDeadline(text: string, now: Date): Date | undefined {
 export function modeFor(deadline: Date, now: Date): Mode {
   const h = (deadline.getTime() - now.getTime()) / 3_600_000;
   if (h <= 6) return "sprint";
-  if (h <= 72) return "crash";
+  if (h <= 24 * 7) return "crash";
   if (h <= 24 * 28) return "steady";
   return "deep";
 }

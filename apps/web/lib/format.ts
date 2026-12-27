@@ -17,7 +17,8 @@ export function clock(isoOrDate: string | Date): string {
 }
 
 export function timeRange(start: string, end?: string): string {
-  if (!end) return clock(start);
+  // A week-long milestone isn't one sitting: show when it starts, not "5:00 PM – 5:25 AM".
+  if (!end || new Date(end).getTime() - new Date(start).getTime() > 6 * 3_600_000) return clock(start);
   const a = clock(start);
   const b = clock(end);
   // "9:30 PM – 10:15 PM" -> "9:30 – 10:15 PM" when both share the same half of the day

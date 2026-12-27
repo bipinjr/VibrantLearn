@@ -48,7 +48,7 @@ Living record for humans and AI agents. Read at the start of every session; upda
 | 2026-10-17 | Rewards: effort points (daily caps), streaks, badges, opt-in weekly leaderboard by username | Owner choice; never ranks marks or shows weak topics |
 | 2026-10-17 | Teacher payouts paid on the 1st of each month | Owner choice; the dashboard shows the real date |
 | 2026-10-17 | Teacher credentials: degree required; staff ID, UGC-NET/KSET, B.Ed/D.El.Ed, CTET/TET optional; AISHE/UDISE+ code optional | Owner's list adapted: B.Ed/TET/UDISE+ are school credentials, most of our teachers teach college |
-| 2026-10-17 | Demo accounts: teacher anthonybipin23@gmail.com, student and reviewer abipin10373@gmail.com | Owner's localhost demo |
+| 2026-12-27 | Shared demo accounts are `demo.student@example.com` and `demo.teacher@example.com`, never a real person's account | The demo buttons let any visitor in; the owners' own accounts stay private, normal logins |
 | 2026-10-17 | Separate teacher dashboard now (/teach, own sign-in and nav), single account later: identity in public.teachers keyed by auth user, status service-role only, no teacher column on profiles, and teachers are no longer forced out of /app. To merge later: one sign-in page with a role switcher, shared shell | TEACHER.md "Scope for now" |
 | 2026-10-17 | Reviewers = internal.reviewers (SQL only); abipin10373@gmail.com added. Promise: "Under review, usually within 2 days" | TEACHER.md T1 + question 5 default |
 | 2026-10-17 | CLASS_MIN_STUDENTS / CLASS_MIN_LEAD_MIN settings (default 10 / 30) can only lower the rules, for local demos | Owner demos with two accounts; production keeps 10 students, 30 min lead |
@@ -176,6 +176,8 @@ Not re-checked (unchanged since the 8 Oct review): CSP and security headers, JWT
 _None._
 
 ## Session log
+
+- **2026-12-27 (Bipin + Claude):** Demo buttons fixed. They pointed at the owners' own accounts with an outdated password. Now two dedicated accounts plus 12 sample classmates (no passwords), rebuilt with `cd apps/api && uv run python -m data.seed_demo` (`--remove` deletes them). `DEMO_*` updated in `apps/web/.env.local`, `apps/api/.env` and on Vercel. The sample classmates count in the live demand board and leaderboard until removed. Plans: exams up to 7 days away now get daily evening blocks (4-7 day exams used to get one 7-12 hour block); week-long milestones show only their start time.
 
 - **2026-12-27 (Bipin + Claude):** Exam prep. Pulled #22-#25 (Next 16.4.6 clears the security advisory; `pnpm audit --prod` is clean). README refreshed: current test counts, right live-class screenshot, run steps for Antigravity/VS Code. Tests no longer depend on a local `DEMO_EMAILS` (`production_rules` fixture). Clean working copy cloned to `E:\VibrantLearn`.
 

@@ -81,6 +81,14 @@ describe("buildPlan", () => {
     }
   });
 
+  it("crash: an exam five days away gets evening-sized blocks, not one long one", () => {
+    const deadline = new Date("2026-10-13T04:30:00Z");
+    const steps = buildPlan({ subject: "Java Programming", deadline, now: NOW, mode: "crash", hoursPerDay: 2, idPrefix: "t" });
+    check(steps, deadline);
+    expect(steps.filter((s) => s.kind === "block").length).toBeGreaterThan(5);
+    expect(Math.max(...steps.map((s) => s.minutes ?? 0))).toBeLessThanOrEqual(120);
+  });
+
   it("steady: weekly milestones with weekend checkpoints", () => {
     const deadline = new Date(NOW.getTime() + 21 * 86_400_000);
     const steps = buildPlan({ subject: "Data Structures", deadline, now: NOW, mode: "steady", idPrefix: "t" });

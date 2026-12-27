@@ -145,7 +145,7 @@ def build_plan(
                 queue.pop(k)
                 t = add("block", tp.topic, t, tp.minutes, f"Unit {tp.unit}") + 5 * MIN
                 used += tp.minutes + 5
-            if steps and t + 10 * MIN <= min(sleep + 30 * MIN, dl):
+            if used and t + 10 * MIN <= min(sleep + 30 * MIN, dl):
                 title = (
                     "10-question quiz on tonight's topics" if d == 0 else "Quiz on today's topics"
                 )

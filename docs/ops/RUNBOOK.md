@@ -41,6 +41,10 @@ Plans, quizzes and flashcards are local and deterministic. If the AI is down, th
 | JWKS reachable from the API | Signing keys rotated; `getClaims` and the API both fail |
 | Clock skew | Tokens rejected as expired |
 
+### "The demo buttons don't sign in" or the sample data looks old
+
+Rebuild the demo accounts: `cd apps/api && uv run python -m data.seed_demo` (about 5 minutes; everyone signed in to a demo account is signed out). It needs the `DEMO_*` lines in `apps/web/.env.local`, and Vercel must hold the same values.
+
 ### "I signed in but my sessions are gone"
 
 Almost always RLS or onboarding, not data loss.

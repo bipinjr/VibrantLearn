@@ -94,7 +94,7 @@ Every feature below is **in scope**. Each has acceptance criteria Claude Code mu
 The backend parses every message **before** deciding whether an LLM is needed:
 - **Intent** (classifier): `make_plan`, `ask_about_file`, `summarize_file`, `important_questions`, `make_quiz`, `make_flashcards`, `pyq_style`, `explain_topic`, `edit_plan`, `smalltalk`, `out_of_scope`.
 - **Entities**: subject, course, year/semester, syllabus scheme, exam type (internal/semester/unit test), deadline, available hours, language, style, formats, file mentions.
-- **Urgency parser**: "in 2 hrs", "tonight", "tomorrow 10am", "next Monday", "in 2 weeks", "2 months", "15/11" → absolute deadline in Asia/Kolkata plus a mode: `sprint` (≤ 6 h), `crash` (≤ 3 days), `steady` (≤ 4 weeks), `deep` (> 4 weeks).
+- **Urgency parser**: "in 2 hrs", "tonight", "tomorrow 10am", "next Monday", "in 2 weeks", "2 months", "15/11" → absolute deadline in Asia/Kolkata plus a mode: `sprint` (≤ 6 h), `crash` (≤ 7 days), `steady` (≤ 4 weeks), `deep` (> 4 weeks).
 - If key info is missing, ask **one** short follow-up with tappable chips instead of guessing (e.g. "Which subject?" with chips from their syllabus).
 - **AC:** Parser unit tests cover ≥ 40 phrasings including Kanglish/Hinglish ("nale Java test ide", "kal DBMS ka exam hai").
 

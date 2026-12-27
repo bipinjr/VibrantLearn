@@ -68,6 +68,7 @@ describe("parseDeadline (Asia/Kolkata)", () => {
   it("sets the mode from the time left", () => {
     expect(parseRequest("java in 2 hrs", NOW).mode).toBe("sprint");
     expect(parseRequest("java tomorrow", NOW).mode).toBe("crash");
+    expect(parseRequest("java in 5 days", NOW).mode).toBe("crash");
     expect(parseRequest("java in 2 weeks", NOW).mode).toBe("steady");
     expect(parseRequest("java in 2 months", NOW).mode).toBe("deep");
   });
