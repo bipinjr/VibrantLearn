@@ -1,11 +1,18 @@
 import { describe, expect, it } from "vitest";
 import { parseRequest } from "@/lib/demo/parse";
+import { PHOTO_ERROR } from "@/lib/demo/store";
 import { ago, dayLabel, timeLeft } from "@/lib/format";
 import { placeholderMismatches, translate } from "./ui";
 
 describe("interface translations", () => {
   it("every translation keeps the same {placeholders}", () => {
     expect(placeholderMismatches()).toEqual([]);
+  });
+
+  it("says photos can't be read yet in Kannada and Hindi too", () => {
+    expect(translate("en", PHOTO_ERROR)).toContain("can't read photos yet");
+    expect(translate("kn", PHOTO_ERROR)).toMatch(/ಫೋಟೋ/);
+    expect(translate("hi", PHOTO_ERROR)).toMatch(/फ़ोटो/);
   });
 
   it("fills placeholders and falls back to English", () => {

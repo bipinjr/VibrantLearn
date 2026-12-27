@@ -188,7 +188,7 @@ export function SessionView({ id, initial }: { id: string; initial?: Message[] }
             {uploadErrors.length ? (
               <ul role="alert" className="pop-in mb-2 grid gap-1 rounded-[var(--radius-input)] bg-rose/10 px-3 py-2 text-sm">
                 {uploadErrors.map((e) => (
-                  <li key={e}>{e}</li>
+                  <li key={e}>{t(e)}</li>
                 ))}
               </ul>
             ) : null}
@@ -216,7 +216,7 @@ export function SessionView({ id, initial }: { id: string; initial?: Message[] }
               <h2 className="font-sans text-sm font-semibold tracking-normal">{t("Files in this session")}</h2>
               {files.length === 0 ? (
                 <p className="mt-3 rounded-[var(--radius-card)] border border-dashed border-line p-4 text-sm text-muted">
-                  {t("Drop PDFs, slides or photos of your notes on the message box. Then ask about them with @.")}
+                  {t("Drop PDFs, slides or text notes on the message box. Then ask about them with @.")}
                 </p>
               ) : (
                 <ul className="mt-3 grid gap-2">
@@ -238,7 +238,7 @@ export function SessionView({ id, initial }: { id: string; initial?: Message[] }
                           <span className="block h-full origin-left rounded-full bg-link transition-transform duration-200" style={{ transform: `scaleX(${(f.progress ?? 0) / 100})` }} />
                         </span>
                       ) : null}
-                      {f.error ? <p className="mt-1.5 text-xs text-danger">{f.error}</p> : null}
+                      {f.error ? <p className="mt-1.5 text-xs text-danger">{t(f.error)}</p> : null}
                     </li>
                   ))}
                 </ul>

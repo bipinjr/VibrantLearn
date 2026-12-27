@@ -87,8 +87,8 @@ def _pdf(data: bytes) -> list[str]:
         ) from e
     if not any(p.strip() for p in pages):
         raise FileRejectedError(
-            "This PDF has no text, probably a scan. "
-            "Upload photos of the pages instead so we can read them."
+            "This PDF is a scan, so there's no text to read. "
+            "Upload a PDF, Word or PowerPoint file with text you can select."
         )
     return pages
 
@@ -102,8 +102,13 @@ def extract(data: bytes, ext: str, ocr_text: str | None = None) -> Extracted:
         pages = _pptx(data)
     elif ext in TEXT_EXTS:
         pages = [data.decode("utf-8-sig", errors="replace")]
-    else:  # image: text comes from OCR in the browser, or there is none to search
-        pages = [ocr_text or ""]
+    elif ocr_text:
+        pages = [ocr_text]
+    else:  # no OCR yet: say so, or the photo shows as Ready with nothing to search
+        raise FileRejectedError(
+            "We can't read photos yet. "
+            "Upload a PDF, Word or PowerPoint file with text you can select."
+        )
     out, total = [], 0
     for p in pages:
         p = p[: max(0, MAX_CHARS - total)]

@@ -425,7 +425,7 @@ def respond(text: str, ctx: Ctx, intent: str | None = None) -> Reply:
                 blocks=[
                     {
                         "type": "text",
-                        "text": "This session has no notes yet. Attach a PDF, slides or photos with the clip button and ask again.",  # noqa: E501
+                        "text": "This session has no notes yet. Attach a PDF, slides or a text file with the clip button and ask again.",  # noqa: E501
                     }
                 ],
             )

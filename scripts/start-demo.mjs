@@ -60,7 +60,8 @@ if (existsSync(apiEnv) && !/YOUR-PROJECT-REF|YOUR-PASSWORD|\[YOUR/i.test(readFil
 }
 
 console.log(`\nStarting VibrantLearn on ${URL}  (press Ctrl+C to stop)\n`);
-const server = spawn("npx", [...PNPM, dev ? "dev" : "start"], { cwd: web, stdio: "inherit", shell: isWin });
+// Next directly, not through npx: npx asks the npm registry first, so it fails without internet.
+const server = spawn(process.execPath, [join(web, "node_modules", "next", "dist", "bin", "next"), dev ? "dev" : "start"], { cwd: web, stdio: "inherit" });
 process.on("exit", () => apiServer?.kill());
 
 if (!args.has("--no-open")) {

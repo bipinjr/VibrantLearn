@@ -9,6 +9,8 @@ from fastapi.testclient import TestClient
 
 from app.core.db import get_conn
 from app.core.storage import get_storage
+from app.files.extract import extract
+from app.files.verify import FileRejectedError
 from app.main import app
 from tests.conftest import make_token
 from tests.fake_db import FakeDb
@@ -125,3 +127,8 @@ def test_body_is_strict(env: tuple[TestClient, FakeDb, FakeStorage]) -> None:
         headers={"Authorization": f"Bearer {make_token(A)}"},
     )
     assert r.status_code == 422
+
+
+def test_a_photo_without_text_is_refused_with_advice() -> None:
+    with pytest.raises(FileRejectedError, match="can't read photos yet"):
+        extract(b"\x89PNG\r\n\x1a\n", "png")

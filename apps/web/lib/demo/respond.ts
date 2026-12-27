@@ -172,7 +172,7 @@ export function respond(text: string, ctx: Ctx): Reply {
       const named = ctx.files.find((f) => s.includes(f.name.toLowerCase()) || s.includes(f.name.toLowerCase().split(/[_.]/)[0]));
       if (named && named.status !== "ready") return { servedFrom: "ml", blocks: [{ type: "text", text: `${named.name} is still being processed. Ask again in a moment and I'll answer from it.` }] };
       const file = named ?? ready[0];
-      if (!file) return { servedFrom: "ml", blocks: [{ type: "text", text: "This session has no notes yet. Attach a PDF, slides or photos with the clip button and ask again." }] };
+      if (!file) return { servedFrom: "ml", blocks: [{ type: "text", text: "This session has no notes yet. Attach a PDF, slides or a text file with the clip button and ask again." }] };
       const t = findTopic(subject, parsed.topicHint ?? s);
       const key = `file|${file.id}|${t?.topic}|${lang}`;
       const hit = ctx.seen.has(key);

@@ -143,16 +143,19 @@ def run() -> None:
         notes.write_text("1NF removes repeating groups. 2NF removes partial dependencies.", encoding="utf-8")
         evil = tmp / "evil.exe"
         evil.write_bytes(b"MZ" + b"\0" * 64)
+        photo = tmp / "notebook.jpg"
+        photo.write_bytes(b"\xff\xd8\xff" + b"\0" * 64)
         big = tmp / "Full_textbook.pdf"
         with big.open("wb") as fh:
             fh.truncate(51 * 1024 * 1024)
         page.goto(f"{BASE}/app/files")
-        page.locator("input[type=file]").set_input_files([str(notes), str(evil), str(big)])
+        page.locator("input[type=file]").set_input_files([str(notes), str(evil), str(photo), str(big)])
         expect(page.get_by_role("alert").filter(has_text="evil.exe")).to_contain_text("this file type isn't supported")
+        expect(page.get_by_role("alert").filter(has_text="evil.exe")).to_contain_text("can't read photos yet")
         expect(page.get_by_text("This file is over 50 MB", exact=False).first).to_be_visible()
         row = page.locator("tr", has_text="Unit4_Normalization.txt")
         expect(row).to_contain_text("Ready", timeout=15000)
-        step("uploads: .exe rejected, 51 MB rejected, text file uploads -> checks -> Ready")
+        step("uploads: .exe, photo and 51 MB file rejected, text file uploads -> checks -> Ready")
 
         # --- settings -------------------------------------------------------------------------
         page.goto(f"{BASE}/app/settings")

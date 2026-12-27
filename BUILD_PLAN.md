@@ -168,7 +168,7 @@ Not real yet: uploads (simulated), file search, AI-written questions and quizzes
 
 - [ ] **G4. Honest load test** — a small k6 or Playwright run against a preview deploy. Record real concurrency numbers in `MEMORY.md`, and state plainly that free tiers cannot serve 10,000 concurrent AI users.
 
-- [ ] **G5. Deploy** — two Vercel projects from the one GitHub repo (`apps/web`, `apps/api`), production env vars, `DEMO_MODE` absent in production, `API_ORIGIN` pointing at the API project. Needs the human steps in `MANUAL_STEPS.md` §4.
+- [x] **G5. Deploy** *(live since 25 Oct 2026; `DEMO_MODE=false`)* — two Vercel projects from the one GitHub repo (`apps/web`, `apps/api`), production env vars, `DEMO_MODE` absent in production, `API_ORIGIN` pointing at the API project. Needs the human steps in `MANUAL_STEPS.md` §4.
 
 - [ ] **G6. Security review by a fresh agent** — a reviewer that did not write the code works through `SECURITY.md` §15 and writes findings to `MEMORY.md` → *Security review log*. Must include: cross-user API tests, a renamed executable, a zip bomb, an XXE file, a prompt-injection file, CSP headers, and a scan of the client bundle for leaked env vars.
 

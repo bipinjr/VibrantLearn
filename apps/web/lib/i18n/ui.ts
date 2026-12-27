@@ -132,9 +132,9 @@ const DICT: Record<string, [string, string]> = {
   Plan: ["ಯೋಜನೆ", "प्लान"],
   "{n} steps left": ["{n} ಹಂತಗಳು ಬಾಕಿ", "{n} स्टेप बाकी"],
   "Files in this session": ["ಈ ಸೆಷನ್‌ನ ಫೈಲ್‌ಗಳು", "इस सेशन की फ़ाइलें"],
-  "Drop PDFs, slides or photos of your notes on the message box. Then ask about them with @.": [
-    "ನಿಮ್ಮ ನೋಟ್ಸ್‌ನ PDF, ಸ್ಲೈಡ್‌ಗಳು ಅಥವಾ ಫೋಟೋಗಳನ್ನು ಮೆಸೇಜ್ ಬಾಕ್ಸ್ ಮೇಲೆ ಹಾಕಿ. ನಂತರ @ ಬಳಸಿ ಅವುಗಳ ಬಗ್ಗೆ ಕೇಳಿ.",
-    "अपने नोट्स की PDF, स्लाइड या फ़ोटो मैसेज बॉक्स पर डालें। फिर @ लगाकर उनके बारे में पूछें।",
+  "Drop PDFs, slides or text notes on the message box. Then ask about them with @.": [
+    "ನಿಮ್ಮ ನೋಟ್ಸ್‌ನ PDF ಅಥವಾ ಸ್ಲೈಡ್‌ಗಳನ್ನು ಮೆಸೇಜ್ ಬಾಕ್ಸ್ ಮೇಲೆ ಹಾಕಿ. ನಂತರ @ ಬಳಸಿ ಅವುಗಳ ಬಗ್ಗೆ ಕೇಳಿ.",
+    "अपने नोट्स की PDF या स्लाइड मैसेज बॉक्स पर डालें। फिर @ लगाकर उनके बारे में पूछें।",
   ],
   "{n} pages": ["{n} ಪುಟಗಳು", "{n} पेज"],
 
@@ -187,14 +187,23 @@ const DICT: Record<string, [string, string]> = {
   All: ["ಎಲ್ಲಾ", "सभी"],
   "In progress": ["ಪ್ರಗತಿಯಲ್ಲಿ", "चल रहा है"],
   "Deleted session": ["ಅಳಿಸಿದ ಸೆಷನ್", "डिलीट हुआ सेशन"],
-  "Notes, slides and photos you've added, across all sessions. Only you can see them.": [
-    "ಎಲ್ಲಾ ಸೆಷನ್‌ಗಳಲ್ಲಿ ನೀವು ಸೇರಿಸಿದ ನೋಟ್ಸ್, ಸ್ಲೈಡ್‌ಗಳು ಮತ್ತು ಫೋಟೋಗಳು. ಇವು ನಿಮಗೆ ಮಾತ್ರ ಕಾಣುತ್ತವೆ.",
-    "सभी सेशन में आपके जोड़े गए नोट्स, स्लाइड और फ़ोटो। इन्हें सिर्फ़ आप देख सकते हैं।",
+  "Notes and slides you've added, across all sessions. Only you can see them.": [
+    "ಎಲ್ಲಾ ಸೆಷನ್‌ಗಳಲ್ಲಿ ನೀವು ಸೇರಿಸಿದ ನೋಟ್ಸ್ ಮತ್ತು ಸ್ಲೈಡ್‌ಗಳು. ಇವು ನಿಮಗೆ ಮಾತ್ರ ಕಾಣುತ್ತವೆ.",
+    "सभी सेशन में आपके जोड़े गए नोट्स और स्लाइड। इन्हें सिर्फ़ आप देख सकते हैं।",
+  ],
+  // Same words as the API's refusals (apps/api/app/files/extract.py), so either side's message translates.
+  "We can't read photos yet. Upload a PDF, Word or PowerPoint file with text you can select.": [
+    "ಫೋಟೋಗಳನ್ನು ಓದಲು ಇನ್ನೂ ಸಾಧ್ಯವಿಲ್ಲ. ಪಠ್ಯವನ್ನು ಆಯ್ಕೆ ಮಾಡಬಹುದಾದ PDF, Word ಅಥವಾ PowerPoint ಫೈಲ್ ಅಪ್‌ಲೋಡ್ ಮಾಡಿ.",
+    "हम अभी फ़ोटो नहीं पढ़ सकते। ऐसी PDF, Word या PowerPoint फ़ाइल अपलोड करें जिसका टेक्स्ट चुना जा सके।",
+  ],
+  "This PDF is a scan, so there's no text to read. Upload a PDF, Word or PowerPoint file with text you can select.": [
+    "ಈ PDF ಸ್ಕ್ಯಾನ್ ಆಗಿದೆ, ಆದ್ದರಿಂದ ಓದಲು ಪಠ್ಯವಿಲ್ಲ. ಪಠ್ಯವನ್ನು ಆಯ್ಕೆ ಮಾಡಬಹುದಾದ PDF, Word ಅಥವಾ PowerPoint ಫೈಲ್ ಅಪ್‌ಲೋಡ್ ಮಾಡಿ.",
+    "यह PDF स्कैन है, इसलिए इसमें पढ़ने के लिए टेक्स्ट नहीं है। ऐसी PDF, Word या PowerPoint फ़ाइल अपलोड करें जिसका टेक्स्ट चुना जा सके।",
   ],
   "Drop files here or choose them": ["ಫೈಲ್‌ಗಳನ್ನು ಇಲ್ಲಿ ಬಿಡಿ ಅಥವಾ ಆಯ್ಕೆ ಮಾಡಿ", "फ़ाइलें यहाँ छोड़ें या चुनें"],
-  "PDF, Word, PowerPoint, text, code and photos. Up to 50 MB each.": [
-    "PDF, Word, PowerPoint, text, code ಮತ್ತು ಫೋಟೋಗಳು. ಪ್ರತಿಯೊಂದೂ 50 MB ವರೆಗೆ.",
-    "PDF, Word, PowerPoint, text, code और फ़ोटो। हर फ़ाइल 50 MB तक।",
+  "PDF, Word, PowerPoint, text and code. Up to 50 MB each.": [
+    "PDF, Word, PowerPoint, text ಮತ್ತು code. ಪ್ರತಿಯೊಂದೂ 50 MB ವರೆಗೆ.",
+    "PDF, Word, PowerPoint, text और code। हर फ़ाइल 50 MB तक।",
   ],
   "Add to session": ["ಸೆಷನ್‌ಗೆ ಸೇರಿಸಿ", "सेशन में जोड़ें"],
   "Upload notes": ["ನೋಟ್ಸ್ ಅಪ್‌ಲೋಡ್ ಮಾಡಿ", "नोट्स अपलोड करें"],

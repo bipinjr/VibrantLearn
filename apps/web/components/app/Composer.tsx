@@ -122,7 +122,7 @@ export function Composer({ files, sessionTitle, busy, onSend, onFiles, autoFocus
           type="file"
           multiple
           hidden
-          accept=".pdf,.docx,.pptx,.txt,.md,.csv,.json,.xml,.html,.css,.js,.ts,.py,.java,.c,.cpp,.jpg,.jpeg,.png,.webp"
+          accept=".pdf,.docx,.pptx,.txt,.md,.csv,.json,.xml,.html,.css,.js,.ts,.py,.java,.c,.cpp"
           onChange={(e) => {
             if (e.target.files?.length) onFiles([...e.target.files]);
             e.target.value = "";

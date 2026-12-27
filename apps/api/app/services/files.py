@@ -80,7 +80,7 @@ def check_name(name: str) -> tuple[str, str]:
         raise ApiError(
             415,
             "unsupported_type",
-            "This file type isn't supported. Upload PDF, Word, PowerPoint, text, code or images.",
+            "This file type isn't supported. Upload PDF, Word, PowerPoint, text or code.",
         )
     return name.strip(), ext
 

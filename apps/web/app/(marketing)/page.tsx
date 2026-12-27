@@ -195,10 +195,10 @@ export default function LandingPage() {
             Ask your own notes
           </h2>
           <p className="mt-4 text-lg text-muted">
-            Upload your lecturer&rsquo;s PDF, slides or photos of your notebook. Ask about them by name and every answer
+            Upload your lecturer&rsquo;s PDF, slides or typed notes. Ask about them by name and every answer
             shows which page it came from. If your notes don&rsquo;t cover it, we say so instead of guessing.
           </p>
-          <p className="mt-4 text-sm text-muted">PDF, Word, PowerPoint, text, code files and photos, up to 50 MB each.</p>
+          <p className="mt-4 text-sm text-muted">PDF, Word, PowerPoint, text and code files, up to 50 MB each.</p>
         </div>
         <div className="scroll-in grid gap-4 rounded-[var(--radius-sheet)] border border-line bg-surface p-5 shadow-[var(--shadow-float)] sm:p-6">
           <p className="flex w-fit items-center gap-2 rounded-[var(--radius-chip)] border border-line px-3 py-1.5 text-sm">

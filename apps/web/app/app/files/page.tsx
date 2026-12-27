@@ -32,7 +32,7 @@ export default function FilesPage() {
     <PageTransition>
       <title>{`${t("Files")} | VibrantLearn`}</title>
       <Main wide>
-        <PageHeader title={t("Files")} sub={t("Notes, slides and photos you've added, across all sessions. Only you can see them.")} />
+        <PageHeader title={t("Files")} sub={t("Notes and slides you've added, across all sessions. Only you can see them.")} />
 
         <div
           className={`rise mt-8 grid gap-4 rounded-[var(--radius-sheet)] border-2 border-dashed p-6 transition-colors sm:grid-cols-[1fr_auto] sm:items-center ${drag ? "border-link bg-link/5" : "border-line bg-surface"}`}
@@ -50,7 +50,7 @@ export default function FilesPage() {
         >
           <div>
             <p className="font-semibold">{drag ? t("Drop to add to {title}", { title: sessionName(target) }) : t("Drop files here or choose them")}</p>
-            <p className="mt-1 text-sm text-muted">{t("PDF, Word, PowerPoint, text, code and photos. Up to 50 MB each.")}</p>
+            <p className="mt-1 text-sm text-muted">{t("PDF, Word, PowerPoint, text and code. Up to 50 MB each.")}</p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <label htmlFor="target" className="sr-only">
@@ -72,7 +72,7 @@ export default function FilesPage() {
         {errors.length ? (
           <ul role="alert" className="pop-in mt-3 grid gap-1 rounded-[var(--radius-input)] bg-rose/10 px-4 py-3 text-sm">
             {errors.map((e) => (
-              <li key={e}>{e}</li>
+              <li key={e}>{t(e)}</li>
             ))}
           </ul>
         ) : null}
@@ -107,7 +107,7 @@ export default function FilesPage() {
                         <FileText size={16} strokeWidth={1.75} className="shrink-0 text-muted" aria-hidden="true" />
                         <span className="max-w-[22rem] truncate">{f.name}</span>
                       </span>
-                      {f.error ? <span className="mt-1 block text-xs text-danger">{f.error}</span> : null}
+                      {f.error ? <span className="mt-1 block text-xs text-danger">{t(f.error)}</span> : null}
                       {f.status === "uploading" ? (
                         <span className="mt-2 block h-1 max-w-56 overflow-hidden rounded-full bg-line">
                           <span className="block h-full origin-left bg-link transition-transform duration-200" style={{ transform: `scaleX(${(f.progress ?? 0) / 100})` }} />
@@ -142,7 +142,7 @@ export default function FilesPage() {
                     </span>
                     <FileStatus f={f} />
                   </p>
-                  {f.error ? <p className="mt-1 text-xs text-danger">{f.error}</p> : null}
+                  {f.error ? <p className="mt-1 text-xs text-danger">{t(f.error)}</p> : null}
                 </li>
               ))}
             </ul>

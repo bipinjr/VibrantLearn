@@ -17,6 +17,8 @@ Work in progress is tracked in [BUILD_PLAN.md](BUILD_PLAN.md).
 - Preview deployments refuse to start with production database secrets and are hidden from search engines.
 
 ### Fixed
+- **`START-DEMO.bat` works without internet** once installed and built. It used to ask npm first and fail.
+- **Photos and scanned PDFs** now get a clear "we can't read these yet" instead of showing as Ready with nothing to search; the app no longer invites them.
 - **Teachers paid for every class that ran.** A class nobody opened in the app within 3 hours was never closed, so its payout was never recorded.
 - **Class chat no longer skips messages.** Sending a message could hide one a classmate sent just before it.
 - **A dropped connection no longer leaves the study chat stuck** on "Reading your request": it says so and offers "Try again".

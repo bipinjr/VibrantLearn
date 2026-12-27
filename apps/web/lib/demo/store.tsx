@@ -34,7 +34,9 @@ type Api = {
 
 const KEY = "vl-demo-v1";
 const Ctx = createContext<Api | null>(null);
-const ALLOWED = /\.(pdf|docx|pptx|txt|md|csv|json|xml|html|css|js|ts|py|java|c|cpp|jpe?g|png|webp)$/i;
+const ALLOWED = /\.(pdf|docx|pptx|txt|md|csv|json|xml|html|css|js|ts|py|java|c|cpp)$/i;
+const PHOTO = /\.(jpe?g|png|webp|heic|gif)$/i;
+export const PHOTO_ERROR = "We can't read photos yet. Upload a PDF, Word or PowerPoint file with text you can select.";
 const MAX_MB = 50;
 const uid = () => crypto.randomUUID();
 
@@ -314,8 +316,12 @@ export function DemoProvider({ seed, children, account }: { seed: Demo; children
     const errors: string[] = [];
     const added: StudyFile[] = [];
     for (const f of files) {
+      if (PHOTO.test(f.name)) {
+        if (!errors.includes(PHOTO_ERROR)) errors.push(PHOTO_ERROR);
+        continue;
+      }
       if (!ALLOWED.test(f.name)) {
-        errors.push(`${f.name}: this file type isn't supported. Upload PDF, Word, PowerPoint, text, code or images.`);
+        errors.push(`${f.name}: this file type isn't supported. Upload PDF, Word, PowerPoint, text or code.`);
         continue;
       }
       const tooBig = f.size > MAX_MB * 1024 * 1024;
