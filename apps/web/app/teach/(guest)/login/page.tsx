@@ -13,6 +13,8 @@ export default async function TeacherLoginPage({ searchParams }: PageProps<"/tea
       ? "That confirmation link has expired or was opened in a different browser. Sign in here, or create the account again for a new link."
       : sp.error === "google"
         ? "Google sign-in didn't finish. Try again, or use your email."
+        : sp.error === "student"
+        ? "You signed in with a student account. Choose \"I'm a student\" above, or sign in as a teacher here."
         : sp.error === "demo"
         ? "The demo teacher account isn't available right now. Try again in a minute, or use your own account."
         : undefined;

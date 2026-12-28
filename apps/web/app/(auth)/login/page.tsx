@@ -8,6 +8,7 @@ export const metadata: Metadata = { title: "Sign in" };
 const NOTICES: Record<string, string> = {
   link: "That link has expired or was already used. Sign in, or create the account again to get a new link.",
   google: "Google sign-in didn't finish. Try again, or use your email.",
+  teacher: "You signed in with a teacher account. Choose \"I'm a teacher\" above, or sign in as a student here.",
   demo: "The demo account isn't available right now. Try again in a minute, or use your own account.",
 };
 

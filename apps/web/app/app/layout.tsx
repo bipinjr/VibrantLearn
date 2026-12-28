@@ -22,11 +22,12 @@ export default async function AppLayout({ children }: LayoutProps<"/app">) {
   if (userId) {
     const data = await loadAccount(userId);
     if (!data) {
-      // A teacher with no study profile came in through the wrong door: send them to their portal.
+      // A teacher with no study profile came in through the wrong door: the sign-in page says so,
+      // and links to the teacher sign-in, which is separate.
       // (They can still set up the study app later from /onboarding; one account can be both.)
       const supabase = await createClient();
       const { data: t } = await supabase.from("teachers").select("user_id").eq("user_id", userId).maybeSingle();
-      redirect(t ? "/teach" : "/onboarding");
+      redirect(t ? "/login?error=teacher" : "/onboarding");
     }
     return (
       <UiLangProvider initial={uiLang}>

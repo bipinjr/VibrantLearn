@@ -24,7 +24,7 @@ export async function signInDemoAccount(form: FormData): Promise<void> {
   const signInPage = role === "teacher" ? "/teach/login" : "/login";
   const account = demoAccount(role);
   if (!account) redirect(signInPage);
-  const supabase = await createClient();
+  const supabase = await createClient(role === "teacher");
   const { error } = await supabase.auth.signInWithPassword(account);
   if (error) {
     console.error("demo sign-in failed", { role, code: error.code, status: error.status, name: error.name, message: error.message });

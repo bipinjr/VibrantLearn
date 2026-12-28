@@ -13,16 +13,16 @@ export const metadata: Metadata = { title: { default: "Teacher", template: "%s |
 
 /** The teacher portal: live classes only. Students never see it; teachers never see the study app. */
 export default async function TeacherLayout({ children }: LayoutProps<"/teach">) {
-  const userId = await getUserId();
+  const userId = await getUserId(true);
   if (!userId) redirect("/teach/login?next=/teach");
-  // The mirror of app/app/layout.tsx: a student account that isn't a teacher goes back to the study app.
+  // The mirror of app/app/layout.tsx: a student account that isn't a teacher goes back to the sign-in page.
   // Teaching needs its own account, made at /teach/signup. (An account that is already both keeps both.)
-  const supabase = await createClient();
+  const supabase = await createClient(true);
   const [teacher, student] = await Promise.all([
     supabase.from("teachers").select("user_id").eq("user_id", userId).maybeSingle(),
     supabase.from("profiles").select("onboarded_at").eq("id", userId).maybeSingle(),
   ]);
-  if (!teacher.error && !teacher.data && student.data?.onboarded_at) redirect("/app");
+  if (!teacher.error && !teacher.data && student.data?.onboarded_at) redirect("/teach/login?error=student");
   const saved = (await cookies()).get(UI_LANG_COOKIE)?.value;
   return (
     <UiLangProvider initial={isLang(saved) ? saved : "en"}>
@@ -38,7 +38,7 @@ export default async function TeacherLayout({ children }: LayoutProps<"/teach">)
           </Link>
           <div className="flex items-center gap-2">
             <ThemeToggle />
-            <form action="/auth/signout" method="post">
+            <form action="/auth/signout?from=teach" method="post">
               <button type="submit" className="btn btn-secondary">Sign out</button>
             </form>
           </div>

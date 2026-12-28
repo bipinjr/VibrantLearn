@@ -1,6 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { DEMO_COOKIE, demoEnabled } from "@/lib/demo/mode";
+import { isTeachPath, sessionCookie } from "@/lib/supabase/portal";
 import { SIGNUP_AS_COOKIE } from "@/lib/theme";
 
 const PROTECTED = ["/app", "/onboarding", "/review"];
@@ -39,6 +40,7 @@ export async function proxy(request: NextRequest) {
   requestHeaders.set("x-nonce", nonce);
   requestHeaders.set("Content-Security-Policy", policy);
 
+  const path = request.nextUrl.pathname;
   let response = NextResponse.next({ request: { headers: requestHeaders } });
 
   // Refresh the Supabase session cookie and read verified claims (getClaims checks the signature).
@@ -46,6 +48,7 @@ export async function proxy(request: NextRequest) {
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
     process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!,
     {
+      ...sessionCookie(isTeachPath(path)),
       cookies: {
         getAll: () => request.cookies.getAll(),
         setAll(cookiesToSet, headers) {
@@ -60,7 +63,6 @@ export async function proxy(request: NextRequest) {
   const { data } = await supabase.auth.getClaims();
   const demo = demoEnabled() && request.cookies.get(DEMO_COOKIE)?.value === "1";
   const signedIn = Boolean(data?.claims?.sub) || demo;
-  const path = request.nextUrl.pathname;
 
   const redirect = (to: string, next?: string) => {
     const url = request.nextUrl.clone();
@@ -84,16 +86,18 @@ export async function proxy(request: NextRequest) {
   // Only page loads are redirected. A form submission (server action POST) that gets a redirect
   // instead of its answer fails with "An unexpected response was received from the server".
   const isPageLoad = request.method === "GET" || request.method === "HEAD";
-  const teacherPage = (path === "/teach" || path.startsWith("/teach/")) && !TEACHER_GUEST_PAGES.includes(path);
+  const teacherPage = isTeachPath(path) && !TEACHER_GUEST_PAGES.includes(path);
   if (isPageLoad && teacherPage && !data?.claims?.sub) return redirect("/teach/login", path);
   if (isPageLoad && !signedIn && PROTECTED.some((p) => path === p || path.startsWith(`${p}/`))) {
     return redirect("/login", path);
   }
+  // With ?error= the page has something to say (e.g. wrong kind of account), so it must stay reachable.
+  const guestPage = isPageLoad && !request.nextUrl.searchParams.has("error");
   // Only a real account skips the teacher sign-in: the demo has no teacher portal.
-  if (isPageLoad && data?.claims?.sub && TEACHER_GUEST_PAGES.includes(path)) {
+  if (guestPage && data?.claims?.sub && TEACHER_GUEST_PAGES.includes(path)) {
     return redirect("/teach");
   }
-  if (isPageLoad && signedIn && AUTH_ONLY_FOR_GUESTS.includes(path)) {
+  if (guestPage && signedIn && AUTH_ONLY_FOR_GUESTS.includes(path)) {
     return redirect("/app");
   }
 

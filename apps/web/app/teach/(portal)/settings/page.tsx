@@ -97,7 +97,7 @@ export default function TeachSettings() {
             Warnings, appeals and the outcome of your reports are in <Link href="/teach/health">Account health</Link>.
           </p>
         </div>
-        <form action="/auth/signout" method="post">
+        <form action="/auth/signout?from=teach" method="post">
           <button type="submit" className="btn btn-secondary">Sign out</button>
         </form>
       </section>

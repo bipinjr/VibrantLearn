@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { safeNext } from "@/lib/safe-next";
 import { SIGNUP_AS_COOKIE } from "@/lib/theme";
+import { isTeachPath } from "@/lib/supabase/portal";
 import { createClient } from "@/lib/supabase/server";
 
 /** Lands here from Google sign-in and from the email confirmation link (PKCE code exchange). */
@@ -10,7 +11,7 @@ export async function GET(request: NextRequest) {
   const next = safeNext(url.searchParams.get("next"));
 
   if (code) {
-    const supabase = await createClient();
+    const supabase = await createClient(isTeachPath(next));
     const { error } = await supabase.auth.exchangeCodeForSession(code);
     if (!error) {
       const res = NextResponse.redirect(new URL(next, url.origin));

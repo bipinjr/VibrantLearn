@@ -7,6 +7,7 @@ import { isDemoEmail } from "@/lib/demo/accounts";
 import { DEMO_COOKIE } from "@/lib/demo/mode";
 import { SIGNUP_AS_COOKIE } from "@/lib/theme";
 import { safeNext } from "@/lib/safe-next";
+import { isTeachPath } from "@/lib/supabase/portal";
 import { createClient } from "@/lib/supabase/server";
 
 export type AuthState = { error?: string; sentTo?: string; done?: boolean } | undefined;
@@ -38,7 +39,8 @@ export async function signIn(_: AuthState, form: FormData): Promise<AuthState> {
   const parsed = credentials.safeParse({ email: form.get("email"), password: form.get("password") });
   if (!parsed.success) return { error: parsed.error.issues[0]?.message };
 
-  const supabase = await createClient();
+  const next = safeNext(form.get("next"));
+  const supabase = await createClient(isTeachPath(next));
   const { error } = await supabase.auth.signInWithPassword(parsed.data);
   if (error) {
     if (error.code === "email_not_confirmed") {
@@ -49,17 +51,18 @@ export async function signIn(_: AuthState, form: FormData): Promise<AuthState> {
     return { error: "That email and password don't match. Check them and try again." };
   }
   (await cookies()).delete(DEMO_COOKIE); // a real account replaces any demo session
-  redirect(safeNext(form.get("next")));
+  redirect(next);
 }
 
 export async function signUp(_: AuthState, form: FormData): Promise<AuthState> {
   const parsed = newAccount.safeParse({ email: form.get("email"), password: form.get("password") });
   if (!parsed.success) return { error: parsed.error.issues[0]?.message };
 
-  const supabase = await createClient();
+  const next = safeNext(form.get("next"), "/onboarding");
+  const supabase = await createClient(isTeachPath(next));
   const { error } = await supabase.auth.signUp({
     ...parsed.data,
-    options: { emailRedirectTo: `${SITE}/auth/callback?next=${encodeURIComponent(safeNext(form.get("next"), "/onboarding"))}` },
+    options: { emailRedirectTo: `${SITE}/auth/callback?next=${encodeURIComponent(next)}` },
   });
   if (error) {
     if (error.code === "weak_password") {
@@ -71,7 +74,7 @@ export async function signUp(_: AuthState, form: FormData): Promise<AuthState> {
   }
   // Remember a teacher sign-up, so the confirmation link lands in the teacher portal even when
   // Supabase falls back to the Site URL (proxy.ts). A hint for routing only, never a permission.
-  if (safeNext(form.get("next"), "/onboarding").startsWith("/teach")) {
+  if (isTeachPath(next)) {
     (await cookies()).set(SIGNUP_AS_COOKIE, "teacher", { httpOnly: true, sameSite: "lax", path: "/", maxAge: 60 * 60 * 24 });
   }
   // Same message whether or not the email already had an account (no account enumeration).
@@ -80,9 +83,9 @@ export async function signUp(_: AuthState, form: FormData): Promise<AuthState> {
 
 export async function signInWithGoogle(form: FormData): Promise<void> {
   const next = safeNext(form.get("next"), "/onboarding");
-  const signInPage = next.startsWith("/teach") ? "/teach/login" : "/login";
+  const signInPage = isTeachPath(next) ? "/teach/login" : "/login";
   if (process.env.GOOGLE_AUTH_ENABLED !== "true") redirect(signInPage);
-  const supabase = await createClient();
+  const supabase = await createClient(isTeachPath(next));
   const { data, error } = await supabase.auth.signInWithOAuth({
     provider: "google",
     options: { redirectTo: `${SITE}/auth/callback?next=${encodeURIComponent(next)}` },
@@ -111,7 +114,7 @@ export async function requestReset(_: AuthState, form: FormData): Promise<AuthSt
 export async function setNewPassword(_: AuthState, form: FormData): Promise<AuthState> {
   const parsed = newAccount.shape.password.safeParse(form.get("password"));
   if (!parsed.success) return { error: parsed.error.issues[0]?.message };
-  const supabase = await createClient();
+  const supabase = await createClient(isTeachPath(safeNext(form.get("next"))));
   const { data } = await supabase.auth.getClaims();
   if (!data?.claims?.sub) return { error: "This reset link has expired. Ask for a new one." };
   if (isDemoEmail(data.claims.email)) return { error: "The demo account is shared, so its password can't be changed." };
